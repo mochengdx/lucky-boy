@@ -28,15 +28,6 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "@chameleon/core": [
-        "../packages/core/src"
-      ],
-      "@chameleon/adapters": [
-        "../packages/adapters/src"
-      ],
-      "@chameleon/plugins": [
-        "../packages/plugins/src"
-      ],
     }
   },
   "include": [
