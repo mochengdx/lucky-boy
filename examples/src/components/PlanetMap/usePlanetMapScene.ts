@@ -93,14 +93,17 @@ export function usePlanetMapScene(containerRef: { current: HTMLDivElement | null
       animRef.current = requestAnimationFrame(animate);
       (TWEEN as any).update(time);
 
+      // Use current state from ref
+      const currentState = usePlanetMapStore.getState().state;
+
       // Spin logic
-      if (state === "SPINNING") {
+      if (currentState === "SPINNING") {
         if (spinSpeedRef.current < CONFIG.spinSpeedMax) {
           spinSpeedRef.current += CONFIG.spinAccel;
         }
-      } else if (state === "PAUSED") {
+      } else if (currentState === "PAUSED") {
         spinSpeedRef.current = 0;
-      } else if (state === "STOPPING") {
+      } else if (currentState === "STOPPING") {
         // Handled by Tween, no physics spin
         spinSpeedRef.current = 0;
       } else {
@@ -108,7 +111,7 @@ export function usePlanetMapScene(containerRef: { current: HTMLDivElement | null
         spinSpeedRef.current = 0.002;
       }
 
-      if (state !== "RESULT" && planetGroupRef.current) {
+      if (currentState !== "RESULT" && planetGroupRef.current) {
         planetGroupRef.current.rotation.y -= spinSpeedRef.current;
         planetGroupRef.current.rotation.x = Math.sin((time || 0) * 0.0005) * 0.1;
       }
