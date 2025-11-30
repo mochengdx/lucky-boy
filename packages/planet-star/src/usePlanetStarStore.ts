@@ -11,8 +11,37 @@ export interface User {
 // 运行状态枚举 / State Enum
 export type PlanetStarState = "IDLE" | "COUNTDOWN" | "SPINNING" | "PAUSED" | "STOPPING" | "RESULT";
 
+export interface PlanetStarTextConfig {
+  // TopInfo
+  title: string;
+  subTitle: string;
+  statusIdle: string;
+  statusCountdown: string;
+  statusSpinning: string;
+  statusPaused: string;
+  statusStopping: string;
+  statusResult: string;
+
+  // ControlBar
+  btnStart: string;
+  btnStarting: string;
+  btnPause: string;
+  btnResume: string;
+  btnStop: string;
+
+  // ResultModal
+  modalTag: string;
+  modalTitle: string;
+  modalSubTitle: string;
+  modalMessage: string;
+  btnAutoStart: string;
+  btnWait: string;
+  btnNext: string;
+}
+
 // 配置接口 / Configuration Interface
 export interface PlanetStarConfig {
+  text: PlanetStarTextConfig;
   cardCount: number;
   radius: number;
   cardWidth: number;
@@ -33,6 +62,28 @@ export interface PlanetStarConfig {
 }
 
 export const DEFAULT_CONFIG: PlanetStarConfig = {
+  text: {
+    title: "鲸探四周年",
+    subTitle: "创作者展示 | 参与人数:",
+    statusIdle: "就绪 (IDLE)",
+    statusCountdown: "启动中...",
+    statusSpinning: "展示进行中...",
+    statusPaused: "已暂停",
+    statusStopping: "正在聚焦...",
+    statusResult: "结果展示",
+    btnStart: "启动展示",
+    btnStarting: "启动中...",
+    btnPause: "暂停",
+    btnResume: "继续",
+    btnStop: "停止并聚焦",
+    modalTag: "周年感谢",
+    modalTitle: "鲸探创作者",
+    modalSubTitle: "感谢有你",
+    modalMessage: "感谢您为平台带来的独特价值",
+    btnAutoStart: "自动开始",
+    btnWait: "等待操作",
+    btnNext: "下一轮"
+  },
   cardCount: 200,
   radius: 600,
   cardWidth: 60,
@@ -113,45 +164,3 @@ export const usePlanetStarStore = create<PlanetStarStore>((set, get) => ({
   currentWinner: null,
   setCurrentWinner: (user) => set({ currentWinner: user })
 }));
-
-// 模拟数据生成器 / Mock Data Generator
-export const generateUsers = (count: number): User[] => {
-  const CUSTOM_USERS_DATA = [
-    {
-      name: "華5915",
-      avatarUrl: "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ"
-    },
-    { name: "阿蛋儿富贵", avatarUrl: "https://tfs.alipayobjects.com/images/partner/T13.hXXcXXXXXXXXXX" },
-    { name: "藏家_1ox6qjc9PM", avatarUrl: "https://tfs.alipayobjects.com/images/partner/T1.a4nXoVfXXXXXXXX" },
-    {
-      name: "道德经监督检查",
-      avatarUrl: "https://tfs.alipayobjects.com/images/partner/TB1ErIUb_0yDuNjHv_OXXbBlVXa"
-    },
-    {
-      name: "贰掌柜",
-      avatarUrl: "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ"
-    },
-    {
-      name: "精准出击",
-      avatarUrl:
-        "https://mdn.alipayobjects.com/afts/img/A*XnYCS6RXZ8AAAAAATZAAAAgAAQAAAQ/original?bz=mm_other&tid=afts_traceId"
-    },
-    {
-      name: "嘉彧堂",
-      avatarUrl: "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ"
-    },
-    { name: "小猪絮絮", avatarUrl: "https://tfs.alipayobjects.com/images/partner/TB1COWIcP9EDuNjmgXUXXbCKXXa" }
-  ];
-
-  const users: User[] = [];
-  for (let i = 0; i < count; i++) {
-    const template = CUSTOM_USERS_DATA[i % CUSTOM_USERS_DATA.length];
-    const uid = (1322000000000000 + i).toString();
-    users.push({
-      id: uid,
-      name: i < CUSTOM_USERS_DATA.length ? template.name : `${template.name}_${i}`,
-      avatarUrl: template.avatarUrl
-    });
-  }
-  return users;
-};

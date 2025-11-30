@@ -1,5 +1,5 @@
 import React from "react";
-import type { User } from "../usePlanetStarStore";
+import { usePlanetStarStore, type User } from "../usePlanetStarStore";
 
 interface ResultModalProps {
   winner: User;
@@ -8,6 +8,9 @@ interface ResultModalProps {
 }
 
 export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount, onClose }) => {
+  const { config } = usePlanetStarStore();
+  const { text } = config;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
       <div className="relative bg-[#1a1a2e] rounded-2xl p-1 shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-w-sm w-full mx-4 overflow-hidden">
@@ -23,12 +26,12 @@ export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount,
           </button>
 
           <div className="px-3 py-1 bg-yellow-600/20 text-yellow-300 text-xs font-semibold rounded-full mb-4">
-            周年感谢
+            {text.modalTag}
           </div>
           <h2 className="text-3xl font-extrabold mb-1 bg-clip-text text-transparent bg-gradient-to-br from-[#42c2ff] to-[#ff7eb3]">
-            鲸探创作者
+            {text.modalTitle}
           </h2>
-          <p className="text-xs text-gray-400 tracking-widest uppercase mb-6">感谢有你</p>
+          <p className="text-xs text-gray-400 tracking-widest uppercase mb-6">{text.modalSubTitle}</p>
 
           <div className="relative w-28 h-28 mb-6">
             <div className="absolute inset-[-5px] rounded-full bg-gradient-to-tr from-[#ff7eb3] to-[#42c2ff] animate-pulse blur-sm"></div>
@@ -46,18 +49,18 @@ export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount,
 
           <div className="w-full bg-gray-800/50 rounded-xl p-3 border border-gray-700/50 flex items-center gap-3 mb-6">
             <span className="text-2xl">💖</span>
-            <div className="text-white text-sm font-medium">感谢您为平台带来的独特价值</div>
+            <div className="text-white text-sm font-medium">{text.modalMessage}</div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 w-full border-t border-white/10 pt-4">
             <button className="py-3 rounded-lg text-sm font-medium bg-gray-700/50 text-gray-400 cursor-default">
-              {autoNextCount !== null ? `自动开始 (${autoNextCount}s)` : "等待操作"}
+              {autoNextCount !== null ? `${text.btnAutoStart} (${autoNextCount}s)` : text.btnWait}
             </button>
             <button
               onClick={() => onClose(true)}
               className="bg-gradient-to-r from-[#ff7eb3] to-[#1dd1a1] text-white py-3 rounded-lg text-sm font-bold hover:opacity-90 transition"
             >
-              下一轮 →
+              {text.btnNext} →
             </button>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { ResultModal } from "./components/ResultModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { TopInfo } from "./components/TopInfo";
 import { usePlanetStarScene } from "./usePlanetStarScene";
-import { DEFAULT_CONFIG, generateUsers, usePlanetStarStore } from "./usePlanetStarStore";
+import { DEFAULT_CONFIG, usePlanetStarStore, type User } from "./usePlanetStarStore";
 
 export interface PlanetStarRef {
   start: (withCountdown?: boolean) => void;
@@ -15,16 +15,19 @@ export interface PlanetStarRef {
   openSettings: () => void;
 }
 
+export interface PlanetStarProps {
+  users?: User[];
+}
+
 /**
  * PlanetStar Component
  *
  * 这是一个基于 planetPlus.html 的 React 组件实现。
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
-export const PlanetStar = forwardRef<PlanetStarRef, {}>((props, ref) => {
+export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { state, setState, allUsers, setAllUsers, setVisibleUsers, currentWinner, config, setConfig } =
-    usePlanetStarStore();
+  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig } = usePlanetStarStore();
   const { stopLottery, resetView } = usePlanetStarScene(containerRef);
 
   // 倒计时状态 / Countdown State
@@ -46,13 +49,15 @@ export const PlanetStar = forwardRef<PlanetStarRef, {}>((props, ref) => {
         console.error("Failed to load config", e);
       }
     }
+  }, []);
 
-    if (allUsers.length === 0) {
-      const users = generateUsers(config.totalUsers);
+  // 监听 users 属性变化 / Watch users prop
+  useEffect(() => {
+    if (users && users.length > 0) {
       setAllUsers(users);
       setVisibleUsers(users.slice(0, config.cardCount));
     }
-  }, []);
+  }, [users, config.cardCount]);
 
   // 自动停止逻辑 / Auto Stop Logic
   useEffect(() => {

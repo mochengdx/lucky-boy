@@ -18,7 +18,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   onOpenSettings,
   onToggleFullscreen
 }) => {
-  const { state } = usePlanetStarStore();
+  const { state, config } = usePlanetStarStore();
+  const { text } = config;
 
   return (
     <div className="flex justify-center items-end pb-8 pointer-events-auto relative w-full">
@@ -29,7 +30,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
             onClick={onStart}
             className="bg-gradient-to-r from-[#ff7eb3] via-[#a685e6] to-[#1dd1a1] text-white font-bold py-3 px-8 rounded-full flex items-center gap-2 text-lg hover:scale-105 transition-transform shadow-[0_8px_25px_rgba(255,126,179,0.4)] border border-white/20"
           >
-            <span className="text-2xl">🚀</span> 启动展示
+            <span className="text-2xl">🚀</span> {text.btnStart}
           </button>
         )}
 
@@ -52,7 +53,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            启动中...
+            {text.btnStarting}
           </button>
         )}
 
@@ -63,13 +64,13 @@ export const ControlBar: React.FC<ControlBarProps> = ({
               onClick={onPause}
               className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium py-3 px-6 rounded-full flex items-center gap-2 transition-colors backdrop-blur-md"
             >
-              {state === "SPINNING" ? "⏸ 暂停" : "▶ 继续"}
+              {state === "SPINNING" ? `⏸ ${text.btnPause}` : `▶ ${text.btnResume}`}
             </button>
             <button
               onClick={onStop}
               className="bg-gradient-to-br from-[#ff416c] to-[#ff4b2b] text-white font-bold py-3 px-8 rounded-full flex items-center gap-2 shadow-[0_8px_25px_rgba(255,75,43,0.4)] hover:scale-105 transition-transform border border-white/20"
             >
-              <span className="text-xl">🛑</span> 停止并聚焦
+              <span className="text-xl">🛑</span> {text.btnStop}
             </button>
           </>
         )}

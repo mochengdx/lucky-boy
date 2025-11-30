@@ -32,6 +32,26 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     clearTextureCache
   } = usePlanetStarStore();
 
+  // Helper to calculate ideal Z distance based on screen size
+  const getIdealDistance = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const aspect = width / height;
+    // Planet radius + max card height/scale + margin
+    // config.radius is usually 600.
+    // Let's use a dynamic calculation.
+    const targetRadius = config.radius * 1.2; // 20% margin
+
+    const fov = 60 * (Math.PI / 180);
+    let dist = targetRadius / Math.tan(fov / 2);
+
+    if (aspect < 1) {
+      dist = dist / aspect;
+    }
+    // Clamp min distance to avoid being inside
+    return Math.max(dist, 800);
+  };
+
   // 1. 初始化场景 / Initialize Scene
   useEffect(() => {
     if (!containerRef.current) return;
@@ -42,7 +62,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 5000);
-    camera.position.z = 1200;
+    camera.position.z = getIdealDistance();
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -89,6 +109,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       cameraRef.current.aspect = window.innerWidth / window.innerHeight;
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(window.innerWidth, window.innerHeight);
+      cameraRef.current.position.z = getIdealDistance();
     };
     window.addEventListener("resize", onResize);
 
@@ -453,7 +474,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // Reset Camera
     const p1 = new Promise<void>((resolve) => {
       new TWEEN.Tween(cameraRef.current!.position)
-        .to({ x: 0, y: 0, z: 1200 }, 1500)
+        .to({ x: 0, y: 0, z: getIdealDistance() }, 1500)
         .easing(TWEEN.Easing.Quadratic.InOut)
         .onUpdate(() => cameraRef.current!.lookAt(0, 0, 0))
         .onComplete(() => resolve())
