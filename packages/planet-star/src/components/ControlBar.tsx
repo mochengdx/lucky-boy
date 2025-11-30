@@ -8,6 +8,10 @@ interface ControlBarProps {
   onResetView: () => void;
   onOpenSettings: () => void;
   onToggleFullscreen: () => void;
+  onScreenshot?: () => void;
+  onStartRecord?: () => void;
+  onStopRecord?: () => void;
+  isRecording?: boolean;
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
@@ -16,7 +20,11 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   onStop,
   onResetView,
   onOpenSettings,
-  onToggleFullscreen
+  onToggleFullscreen,
+  onScreenshot,
+  onStartRecord,
+  onStopRecord,
+  isRecording
 }) => {
   const { state, config } = usePlanetStarStore();
   const { text } = config;
@@ -93,6 +101,27 @@ export const ControlBar: React.FC<ControlBarProps> = ({
 
       {/* Right Bottom Controls */}
       <div className="absolute bottom-6 right-0 bg-white/5 backdrop-blur-xl border border-white/10 p-2 rounded-full flex gap-2 pointer-events-auto">
+        {config.showTools && (
+          <>
+            <button
+              onClick={onScreenshot}
+              className="w-10 h-10 rounded-full hover:bg-white/20 flex items-center justify-center text-white text-xl transition"
+              title="截图"
+            >
+              📸
+            </button>
+            <button
+              onClick={isRecording ? onStopRecord : onStartRecord}
+              className={`w-10 h-10 rounded-full hover:bg-white/20 flex items-center justify-center text-xl transition ${
+                isRecording ? "text-red-500 animate-pulse" : "text-white"
+              }`}
+              title={isRecording ? "停止录屏" : "开始录屏"}
+            >
+              {isRecording ? "⏹" : "⏺"}
+            </button>
+            <div className="w-px h-6 bg-white/10 mx-1 self-center"></div>
+          </>
+        )}
         <button
           onClick={onOpenSettings}
           className="w-10 h-10 rounded-full hover:bg-white/20 flex items-center justify-center text-white text-xl transition"

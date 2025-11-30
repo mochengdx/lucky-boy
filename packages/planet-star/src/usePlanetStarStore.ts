@@ -43,25 +43,28 @@ export interface PlanetStarTextConfig {
 }
 
 // 配置接口 / Configuration Interface
+// Defines all customizable parameters for the lottery system.
+// 定义抽奖系统的所有可配置参数。
 export interface PlanetStarConfig {
   text: PlanetStarTextConfig;
-  cardCount: number;
-  radius: number;
-  cardWidth: number;
-  cardHeight: number;
-  spinSpeedMax: number;
-  autoStartNextRound: boolean;
-  autoStartDelay: number; // ms
-  spinDuration: number; // ms
-  totalUsers: number;
-  swapInterval: number; // ms
-  swapCount: number;
-  particleCount: number;
-  particleSpeedMax: number;
-  cardScale: number;
-  avatarSize: number;
-  nicknameLimit: number;
-  nicknameFontSize: number;
+  cardCount: number; // Number of cards visible on the planet / 星球上可见的卡片数量
+  radius: number; // Radius of the planet / 星球半径
+  cardWidth: number; // Width of each card / 卡片宽度
+  cardHeight: number; // Height of each card / 卡片高度
+  spinSpeedMax: number; // Max rotation speed when spinning / 旋转时的最大速度
+  autoStartNextRound: boolean; // Whether to auto-start next round / 是否自动开始下一轮
+  autoStartDelay: number; // Delay before auto-start (ms) / 自动开始前的延迟（毫秒）
+  spinDuration: number; // Duration of the spin (ms) / 旋转持续时间（毫秒）
+  totalUsers: number; // Total expected users (for simulation) / 总预期用户数（用于模拟）
+  swapInterval: number; // Interval for swapping cards (ms) / 卡片轮换间隔（毫秒）
+  swapCount: number; // Number of cards to swap per interval / 每次轮换的卡片数量
+  particleCount: number; // Number of background particles / 背景粒子数量
+  particleSpeedMax: number; // Max speed of particles / 粒子最大速度
+  cardScale: number; // Scale factor for cards / 卡片缩放因子
+  avatarSize: number; // Relative size of avatar on card / 卡片上头像的相对大小
+  nicknameLimit: number; // Max characters for nickname / 昵称最大字符数
+  nicknameFontSize: number; // Font size for nickname / 昵称字体大小
+  showTools: boolean; // Whether to show screenshot/record tools / 是否显示截图/录屏工具
 }
 
 export const DEFAULT_CONFIG: PlanetStarConfig = {
@@ -104,7 +107,8 @@ export const DEFAULT_CONFIG: PlanetStarConfig = {
   cardScale: 1.0,
   avatarSize: 1.0,
   nicknameLimit: 6,
-  nicknameFontSize: 30
+  nicknameFontSize: 30,
+  showTools: false
 };
 
 interface PlanetStarStore {

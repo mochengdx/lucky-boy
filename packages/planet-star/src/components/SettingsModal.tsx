@@ -58,6 +58,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 />
               </div>
 
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">显示截图/录屏工具</label>
+                <input
+                  type="checkbox"
+                  checked={config.showTools}
+                  onChange={(e) => updateConfig({ showTools: e.target.checked })}
+                  className="h-5 w-5 accent-cyan-500"
+                />
+              </div>
+
               {/* Sliders */}
               <SettingSlider
                 label="自动开始延迟 (秒)"

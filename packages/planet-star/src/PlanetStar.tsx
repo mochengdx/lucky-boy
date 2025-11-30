@@ -41,6 +41,10 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
   const [isLoadingData, setIsLoadingData] = useState(false);
   // 是否使用演示数据 / Is Demo Data
   const [isDemoData, setIsDemoData] = useState(false);
+  // 录屏状态 / Recording State
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
 
   // 初始化数据 / Initialize Data
   useEffect(() => {
@@ -57,11 +61,14 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
   }, []);
 
   // 监听 users 属性变化 / Watch users prop
+  // Handles data loading from props, supporting both Array and Promise.
+  // 处理来自 props 的数据加载，支持数组和 Promise。
   useEffect(() => {
     console.log("PlanetStar: users prop changed", users);
     if (!users) return;
     const handleUsersUpdate = async () => {
       // Case 1: Array
+      // 直接传入数组的情况 / Direct array input
       if (Array.isArray(users)) {
         if (users.length > 0) {
           setAllUsers(users);
@@ -72,6 +79,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
       }
 
       // Case 2: Promise / Thenable
+      // 传入 Promise 的情况（异步加载） / Promise input (async loading)
       if (users && typeof (users as any).then === "function") {
         setIsLoadingData(true);
         debugger;
@@ -84,6 +92,8 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
           }
         } catch (err) {
           console.warn("Failed to load users from promise, falling back to demoUsers", err);
+          // Fallback to demo data on error
+          // 出错时降级使用演示数据
           if (demoUsers && demoUsers.length > 0) {
             setAllUsers(demoUsers);
             setVisibleUsers(demoUsers.slice(0, config.cardCount));
@@ -201,6 +211,71 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
     setShowSettings(false);
   };
 
+  // 截图 / Screenshot
+  // Captures the current canvas state as an image and triggers download.
+  // 捕获当前 Canvas 状态为图片并触发下载。
+  // Note: Requires preserveDrawingBuffer: true in WebGLRenderer.
+  // 注意：需要在 WebGLRenderer 中开启 preserveDrawingBuffer: true。
+  const handleScreenshot = () => {
+    const canvas = containerRef.current?.querySelector("canvas");
+    if (!canvas) return;
+
+    const link = document.createElement("a");
+    link.download = `planet-star-${Date.now()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  // 开始录屏 / Start Recording
+  // Uses MediaRecorder API to record the canvas stream.
+  // 使用 MediaRecorder API 录制 Canvas 流。
+  const handleStartRecord = () => {
+    const canvas = containerRef.current?.querySelector("canvas");
+    if (!canvas) return;
+
+    try {
+      // @ts-ignore
+      // Capture stream at 30 FPS / 以 30 FPS 捕获流
+      const stream = canvas.captureStream(30); // 30 FPS
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+
+      mediaRecorderRef.current = mediaRecorder;
+      recordedChunksRef.current = [];
+
+      // Collect data chunks / 收集数据块
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      // Handle stop event to save file / 处理停止事件以保存文件
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `planet-star-record-${Date.now()}.webm`;
+        link.click();
+        URL.revokeObjectURL(url);
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch (e) {
+      console.error("Failed to start recording", e);
+      alert("录屏启动失败，请检查浏览器兼容性");
+    }
+  };
+
+  // 停止录屏 / Stop Recording
+  const handleStopRecord = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
   useImperativeHandle(ref, () => ({
     start: handleStart,
     pause: handlePause,
@@ -237,6 +312,10 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
           onResetView={handleResetView}
           onOpenSettings={() => setShowSettings(true)}
           onToggleFullscreen={toggleFullScreen}
+          onScreenshot={handleScreenshot}
+          onStartRecord={handleStartRecord}
+          onStopRecord={handleStopRecord}
+          isRecording={isRecording}
         />
       </div>
 

@@ -53,36 +53,52 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
   };
 
   // 1. 初始化场景 / Initialize Scene
+  // This effect sets up the Three.js scene, camera, renderer, and initial objects.
+  // 此 Effect 负责初始化 Three.js 场景、相机、渲染器以及初始对象。
   useEffect(() => {
     if (!containerRef.current) return;
 
     // Setup Scene, Camera, Renderer
+    // 创建场景对象 / Create Scene object
     const scene = new THREE.Scene();
+    // 添加雾效，增强深度感 / Add fog for depth perception
     scene.fog = new THREE.FogExp2(0x0f172a, 0.0008);
     sceneRef.current = scene;
 
+    // 创建透视相机 / Create Perspective Camera
+    // fov: 60, aspect: window ratio, near: 1, far: 5000
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 5000);
     camera.position.z = getIdealDistance();
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // preserveDrawingBuffer: true is required for screenshots to work correctly
+    // Optimization: Only enable if tools are shown to save performance
+    // 创建 WebGL 渲染器 / Create WebGL Renderer
+    // antialias: 抗锯齿 / Antialiasing
+    // alpha: 透明背景 / Transparent background
+    // preserveDrawingBuffer: 是否保留绘图缓冲区（用于截图） / Whether to preserve drawing buffer (for screenshots)
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: config.showTools });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
     // Lights
+    // 添加环境光 / Add Ambient Light
     scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    // 添加点光源 / Add Point Light
     const pl = new THREE.PointLight(0x1dd1a1, 1, 2000);
     pl.position.set(500, 500, 500);
     scene.add(pl);
 
     // Planet Group
+    // 创建星球组，用于统一旋转 / Create Planet Group for unified rotation
     const planetGroup = new THREE.Group();
     planetGroupRef.current = planetGroup;
     scene.add(planetGroup);
 
     // Core Sphere (Background)
+    // 创建核心球体背景 / Create Core Sphere Background
     const coreGeo = new THREE.SphereGeometry(config.radius - 20, 32, 32);
     planetGroup.add(
       new THREE.Mesh(
@@ -98,12 +114,15 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     );
 
     // Starfield
+    // 创建星空背景 / Create Starfield Background
     createStarfield(scene);
 
     // Particles
+    // 创建动态粒子 / Create Moving Particles
     createMovingParticles(scene, config.particleCount);
 
     // Resize Handler
+    // 窗口大小调整处理 / Window Resize Handler
     const onResize = () => {
       if (!cameraRef.current || !rendererRef.current) return;
       cameraRef.current.aspect = window.innerWidth / window.innerHeight;
@@ -114,8 +133,10 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     window.addEventListener("resize", onResize);
 
     // Animation Loop
+    // 动画循环 / Animation Loop
     const animate = (time: number) => {
       animRef.current = requestAnimationFrame(animate);
+      // 更新 Tween 动画 / Update Tween animations
       (TWEEN as any).update(time);
 
       const store = usePlanetStarStore.getState();
@@ -124,15 +145,18 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
       let currentSpinSpeed = 0;
 
+      // 根据状态设置旋转速度 / Set spin speed based on state
       if (currentState === "SPINNING") currentSpinSpeed = currentConfig.spinSpeedMax;
       else if (currentState === "IDLE") currentSpinSpeed = 0.002;
       else currentSpinSpeed = 0;
 
+      // 旋转星球组 / Rotate Planet Group
       if (currentState !== "RESULT" && planetGroupRef.current) {
         planetGroupRef.current.rotation.y -= currentSpinSpeed;
       }
 
       // Particle Animation
+      // 粒子动画更新 / Update Particle Animation
       if (particlesRef.current) {
         const particles = particlesRef.current;
         const pos = particles.geometry.attributes.position.array as Float32Array;
@@ -140,12 +164,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
         for (let i = 0; i < currentConfig.particleCount; i++) {
           pos[i * 3] += vels[i * 3] * 0.1;
           pos[i * 3 + 1] += vels[i * 3 + 1] * 0.1;
+          // 边界检查与重置 / Boundary check and reset
           if (pos[i * 3] > 2000) pos[i * 3] = -2000;
           if (pos[i * 3 + 1] > 2000) pos[i * 3 + 1] = -2000;
         }
         particles.geometry.attributes.position.needsUpdate = true;
       }
 
+      // 渲染场景 / Render Scene
       renderer.render(scene, camera);
     };
     animate(0);
@@ -158,14 +184,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       }
       renderer.dispose();
     };
-  }, []); // Run once on mount
+  }, [config.showTools]); // Run when showTools changes
 
   // 2. 监听配置变化：重建粒子 / Watch Config: Rebuild Particles
   useEffect(() => {
     if (sceneRef.current) {
       createMovingParticles(sceneRef.current, config.particleCount);
     }
-  }, [config.particleCount]);
+  }, [config.particleCount, config.showTools]);
 
   // 3. 监听配置变化：重建卡片 / Watch Config: Rebuild Cards
   // 当 cardScale, avatarSize, nicknameLimit, nicknameFontSize 变化时，需要重新生成纹理和卡片
@@ -188,17 +214,22 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
   }, [config.cardScale, config.avatarSize, config.nicknameLimit, config.nicknameFontSize, config.cardWidth]);
 
   // 4. 创建/更新卡片 / Create or Update Cards
+  // This effect triggers the card rebuilding process whenever the visible users list changes.
+  // 此 Effect 在可见用户列表变化时触发卡片重建过程。
   useEffect(() => {
     rebuildCards();
-  }, [visibleUsers]);
+  }, [visibleUsers, config.showTools]);
 
   const rebuildCards = () => {
     if (!planetGroupRef.current || visibleUsers.length === 0) return;
 
     // Clear existing cards
+    // 清除现有卡片 / Clear existing cards
     cardsRef.current.forEach((c) => planetGroupRef.current?.remove(c));
     cardsRef.current = [];
 
+    // Fibonacci Sphere Algorithm for even distribution
+    // 斐波那契球体算法，用于均匀分布卡片
     const phi = Math.PI * (3 - Math.sqrt(5));
     const users = visibleUsers.slice(0, config.cardCount);
 
@@ -206,19 +237,27 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       const y = 1 - (i / (users.length - 1)) * 2;
       const r = Math.sqrt(1 - y * y);
       const theta = phi * i;
+      // Calculate position on sphere surface
+      // 计算球体表面坐标
       const pos = new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r).multiplyScalar(config.radius);
 
+      // Get or create texture
+      // 获取或创建纹理
       let tex = getCachedTexture(user.id);
       if (!tex) {
         tex = createCardTexture(user);
         setCachedTexture(user.id, tex);
       }
 
+      // Create Card Mesh
+      // 创建卡片网格
       const card = new THREE.Mesh(
         new THREE.PlaneGeometry(config.cardWidth * config.cardScale, config.cardHeight * config.cardScale),
         new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true })
       );
       card.position.copy(pos);
+      // Make card look at a point further out from center to orient correctly
+      // 让卡片朝向远离中心的一点，以正确调整方向
       card.lookAt(pos.clone().multiplyScalar(2));
       card.userData = { id: user.id, data: user };
 
@@ -376,23 +415,29 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
   };
 
   // 停止抽奖逻辑 / Stop Lottery Logic
+  // Handles the animation sequence when stopping the lottery to pick a winner.
+  // 处理停止抽奖时的动画序列，用于选中获奖者。
   const stopLottery = (onComplete: () => void) => {
     if (!planetGroupRef.current || !cameraRef.current) return;
 
     // 1. Pick Winner
+    // 随机选择一个获奖者卡片 / Randomly pick a winner card
     const winnerCard = cardsRef.current[Math.floor(Math.random() * cardsRef.current.length)];
     setCurrentWinner(winnerCard.userData.data);
 
     const targetPos = winnerCard.position.clone();
 
     // 2. Dual-Axis Locking Calculation
+    // 双轴锁定计算，计算旋转角度使获奖卡片面向相机
     // A. Y-Axis Rotation
     const angleY = Math.atan2(targetPos.x, targetPos.z);
     let targetY = -angleY;
     const currentY = planetGroupRef.current.rotation.y;
     const TWO_PI = Math.PI * 2;
+    // Ensure smooth rotation direction
+    // 确保旋转方向平滑
     while (targetY > currentY) targetY -= TWO_PI;
-    targetY -= TWO_PI * 2; // Spin a bit more
+    targetY -= TWO_PI * 2; // Spin a bit more / 多转几圈
 
     // B. X-Axis Rotation (Pitch)
     const radiusProjected = Math.sqrt(targetPos.x * targetPos.x + targetPos.z * targetPos.z);
@@ -400,11 +445,13 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     const targetX = angleX;
 
     // 3. Animate Rotation
+    // 使用 Tween 动画旋转星球 / Animate planet rotation using Tween
     new TWEEN.Tween(planetGroupRef.current.rotation)
       .to({ y: targetY, x: targetX }, 3000)
       .easing(TWEEN.Easing.Cubic.Out)
       .onComplete(() => {
         // 4. Move Camera
+        // 移动相机接近获奖卡片 / Move camera closer to winner card
         new TWEEN.Tween(cameraRef.current!.position)
           .to({ x: 0, y: 0, z: 850 }, 1000)
           .easing(TWEEN.Easing.Quadratic.Out)
