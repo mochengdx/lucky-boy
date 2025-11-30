@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 
+import { PlanetStar } from "@lucky-boy/planet-star";
 import LotteryPlanet from "./components/LotteryPlanet/LotteryPlanet";
 import PlanetMap from "./components/PlanetMap/PlanetMap";
-import PlanetStar from "./components/PlanetStar/PlanetStar";
 
 export default function App() {
   const [view, setView] = useState<"lottery" | "planet" | "star">("lottery");
