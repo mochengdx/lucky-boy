@@ -1,5 +1,5 @@
-import path from "path";
 import fs from "fs";
+import path from "path";
 
 // const fs = require("fs");
 
@@ -14,16 +14,12 @@ const external = [
   "react",
   "react-dom",
   "three",
-  "galacean",
   "@babel/core",
   "@rollup/plugin-node-resolve"
   // Add any other external dependencies here
 ];
 
 const dontCompiles = [
-  "docs",
-  "devtools"
-  // Add any packages here that should not be compiled by Rollup
 ];
 
 const pkgsRoot = path.join(__dirname, "packages");
@@ -68,25 +64,4 @@ const pkgs = fs
   }
 
 export default pkgs.map((pkg) => makeRollupConfigForPkg(pkg));
-// export default rollupBase({
-//   input: path.resolve(__dirname, "packages/core/src/index.ts"),
-//   output: [
-//     {
-//       // dir:  path.resolve(__dirname, "packages/core/dist"),
-//       file: path.resolve(__dirname, "packages/core/dist/index.esm.js"),
-//       format: "esm",
-//       sourcemap: true
-//     },
-//     {
-//       //  dir:  path.resolve(__dirname, "packages/core/dist"),
-//       file: path.resolve(__dirname, "packages/core/dist/index.cjs.js"),
-//       format: "cjs",
-//       sourcemap: true
-//     }
-//   ],
-//   tsconfig: path.resolve(__dirname, "packages/core/tsconfig.json"),
-//   external,
-//   extensions,
-//   // declarationDir: path.resolve(__dirname, "packages/core/types")
-// })
 
