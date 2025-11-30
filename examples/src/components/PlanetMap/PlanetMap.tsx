@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { generateUsers, usePlanetMapStore } from "./usePlanetMapStore";
 import { usePlanetMapScene } from "./usePlanetMapScene";
+import { generateUsers, usePlanetMapStore } from "./usePlanetMapStore";
 
 export default function PlanetMap() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [autoRemaining, setAutoRemaining] = useState<number | null>(null);
-  
+
   // Modal animation state
   const [modalClasses, setModalClasses] = useState("transform scale-0 opacity-0");
   const [modalVisible, setModalVisible] = useState(false); // controls 'hidden' class
@@ -14,24 +14,16 @@ export default function PlanetMap() {
   const autoTimeoutRef = useRef<number | null>(null);
   const autoIntervalRef = useRef<number | null>(null);
   const swapIntervalRef = useRef<number | null>(null);
-  
+
   const CONFIG = {
     totalUsers: 2000,
     cardCount: 200,
     swapInterval: 6000,
-    autoNextRoundDelay: 5000,
+    autoNextRoundDelay: 5000
   };
 
-  const { 
-    allUsers, 
-    setAllUsers, 
-    setVisibleUsers, 
-    rotateUsers, 
-    state, 
-    setState, 
-    winners, 
-    setWinners 
-  } = usePlanetMapStore();
+  const { allUsers, setAllUsers, setVisibleUsers, rotateUsers, state, setState, winners, setWinners } =
+    usePlanetMapStore();
 
   // Init users
   useEffect(() => {
@@ -120,10 +112,10 @@ export default function PlanetMap() {
   const showResultModal = () => {
     setState("RESULT");
     setModalVisible(true); // remove hidden
-    
+
     // Initial state
     setModalClasses("transform scale-0 opacity-0");
-    
+
     // Animate in
     setTimeout(() => {
       setModalClasses("modal-enter-bounce scale-100");
@@ -135,7 +127,7 @@ export default function PlanetMap() {
   const closeResult = (autoStart: boolean) => {
     // Animate out
     setModalClasses("transform scale-0 opacity-0 transition-all duration-300 ease-out");
-    
+
     if (autoTimeoutRef.current) clearTimeout(autoTimeoutRef.current);
     if (autoIntervalRef.current) clearInterval(autoIntervalRef.current);
     setAutoRemaining(null);
@@ -143,10 +135,10 @@ export default function PlanetMap() {
     setTimeout(() => {
       setModalVisible(false); // add hidden
       setModalClasses("transform scale-0 opacity-0"); // reset
-      
+
       scene.resetCamera();
       setState("IDLE");
-      
+
       if (autoStart) {
         handleStart();
       }
@@ -184,13 +176,20 @@ export default function PlanetMap() {
   // Helper for status
   const getStatusInfo = () => {
     switch (state) {
-      case "IDLE": return { text: "READY", color: "bg-green-500" };
-      case "COUNTDOWN": return { text: "PREPARING", color: "bg-yellow-500" };
-      case "SPINNING": return { text: "SPINNING...", color: "bg-blue-500" };
-      case "PAUSED": return { text: "PAUSED", color: "bg-yellow-500" };
-      case "STOPPING": return { text: "LUCKY WINNER...", color: "bg-purple-500" };
-      case "RESULT": return { text: "WINNER FOUND!", color: "bg-green-500" };
-      default: return { text: "READY", color: "bg-green-500" };
+      case "IDLE":
+        return { text: "READY", color: "bg-green-500" };
+      case "COUNTDOWN":
+        return { text: "PREPARING", color: "bg-yellow-500" };
+      case "SPINNING":
+        return { text: "SPINNING...", color: "bg-blue-500" };
+      case "PAUSED":
+        return { text: "PAUSED", color: "bg-yellow-500" };
+      case "STOPPING":
+        return { text: "LUCKY WINNER...", color: "bg-purple-500" };
+      case "RESULT":
+        return { text: "WINNER FOUND!", color: "bg-green-500" };
+      default:
+        return { text: "READY", color: "bg-green-500" };
     }
   };
 
@@ -204,7 +203,6 @@ export default function PlanetMap() {
 
       {/* UI Layer */}
       <div id="ui-layer" className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-between p-6">
-        
         {/* Top Bar: Status */}
         <div className="flex justify-between items-start">
           <div className="glass-panel p-4 rounded-xl text-white pointer-events-auto">
@@ -219,7 +217,9 @@ export default function PlanetMap() {
           </div>
 
           <div className="glass-panel p-2 rounded-lg flex gap-2 pointer-events-auto">
-            <button className="p-2 hover:bg-white/10 rounded text-gray-300 text-xs" title="设置">⚙️</button>
+            <button className="p-2 hover:bg-white/10 rounded text-gray-300 text-xs" title="设置">
+              ⚙️
+            </button>
             <button
               className="p-2 hover:bg-white/10 rounded text-gray-300 text-xs"
               title="全屏"
@@ -301,7 +301,9 @@ export default function PlanetMap() {
             </button>
 
             <div className="w-px h-8 bg-gray-600 mx-2"></div>
-            <button onClick={handleResetView} className="text-gray-400 hover:text-white text-sm">重置视角</button>
+            <button onClick={handleResetView} className="text-gray-400 hover:text-white text-sm">
+              重置视角
+            </button>
           </div>
         </div>
       </div>
@@ -329,7 +331,11 @@ export default function PlanetMap() {
               <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-pink-500 rounded-full blur-xl opacity-40 animate-pulse w-32 h-32 mx-auto top-[-10px]"></div>
               <div className="relative p-1 rounded-full bg-gradient-to-tr from-yellow-300 via-pink-500 to-cyan-400">
                 <img
-                  src={winner ? "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjMwIiByPSIyMCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuOCIvPjxwYXRoIGQ9Ik0yMCA5MCBRNTAgNTAgODAgOTAiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIwLjgiLz48L3N2ZyUzRQ==" : ""}
+                  src={
+                    winner
+                      ? "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjMwIiByPSIyMCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuOCIvPjxwYXRoIGQ9Ik0yMCA5MCBRNTAgNTAgODAgOTAiIGZpbGw9IndoaXRlIiBvcGFjaXR5PSIwLjgiLz48L3N2ZyUzRQ=="
+                      : ""
+                  }
                   style={{ backgroundColor: winner?.avatarColor }}
                   className="w-28 h-28 rounded-full border-4 border-[#0f1016] object-cover bg-gray-800"
                   alt="Winner Avatar"
@@ -358,9 +364,7 @@ export default function PlanetMap() {
 
             {/* Buttons */}
             <div className="grid grid-cols-2 gap-4 relative z-10">
-              <button
-                className="btn-auto-next border border-white/20 text-gray-300 py-3 rounded-xl transition text-sm font-medium cursor-default"
-              >
+              <button className="btn-auto-next border border-white/20 text-gray-300 py-3 rounded-xl transition text-sm font-medium cursor-default">
                 <span>{typeof autoRemaining === "number" ? `${autoRemaining}秒后自动开始下一轮` : "等待中..."}</span>
               </button>
               <button
