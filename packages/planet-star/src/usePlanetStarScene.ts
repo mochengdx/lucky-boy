@@ -19,6 +19,8 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
   const particlesRef = useRef<THREE.Points | null>(null);
   const animRef = useRef<number | null>(null);
   const swapIntervalRef = useRef<number | null>(null);
+  const highlightedCardRef = useRef<THREE.Mesh | null>(null);
+  const highlightTweensRef = useRef<any[]>([]);
 
   // Store
   const {
@@ -447,7 +449,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // 3. Animate Rotation
     // 使用 Tween 动画旋转星球 / Animate planet rotation using Tween
     new TWEEN.Tween(planetGroupRef.current.rotation)
-      .to({ y: targetY, x: targetX }, 3000)
+      .to({ y: targetY, x: targetX }, 6000) // Slow down rotation (3000 -> 6000)
       .easing(TWEEN.Easing.Cubic.Out)
       .onComplete(() => {
         // 4. Move Camera
@@ -457,22 +459,68 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
           .easing(TWEEN.Easing.Quadratic.Out)
           .onComplete(() => {
             highlightCard(winnerCard);
-            onComplete();
+            // Wait 0.2s before showing result modal
+            // 暂停 0.2s 再显示结果弹窗
+            setTimeout(() => {
+              onComplete();
+            }, 200);
           })
           .start();
       })
       .start();
   };
 
+  // 清除高亮特效 / Clear Highlight Effects
+  const clearHighlight = () => {
+    if (highlightedCardRef.current) {
+      const card = highlightedCardRef.current;
+
+      // Reset Scale
+      const baseScale = config.cardScale;
+      new TWEEN.Tween(card.scale).to({ x: baseScale, y: baseScale, z: baseScale }, 300).start();
+
+      // Remove highlight effects
+      const toRemove: THREE.Object3D[] = [];
+      card.traverse((child) => {
+        if (child.userData.isHighlightEffect) {
+          toRemove.push(child);
+        }
+      });
+
+      toRemove.forEach((child) => {
+        child.parent?.remove(child);
+        // Dispose resources
+        child.traverse((c) => {
+          if (c instanceof THREE.Mesh) {
+            if (c.geometry) c.geometry.dispose();
+            if (c.material) {
+              if (Array.isArray(c.material)) c.material.forEach((m) => m.dispose());
+              else c.material.dispose();
+            }
+          }
+        });
+      });
+
+      highlightedCardRef.current = null;
+    }
+
+    // Stop looping tweens
+    highlightTweensRef.current.forEach((t) => t.stop());
+    highlightTweensRef.current = [];
+  };
+
   // 高亮卡片特效 / Highlight Card Effect
   const highlightCard = (card: THREE.Mesh) => {
+    clearHighlight();
+    highlightedCardRef.current = card;
     const baseScale = config.cardScale;
 
     // 1. Scale Up
-    new TWEEN.Tween(card.scale)
+    const scaleTween = new TWEEN.Tween(card.scale)
       .to({ x: baseScale * 1.5, y: baseScale * 1.5, z: baseScale * 1.5 }, 600)
       .easing(TWEEN.Easing.Back.Out)
       .start();
+    highlightTweensRef.current.push(scaleTween);
 
     // 2. Glow Background
     const glowGeo = new THREE.PlaneGeometry(
@@ -488,11 +536,13 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     });
     const glow = new THREE.Mesh(glowGeo, glowMat);
     glow.position.z = -1;
+    glow.userData.isHighlightEffect = true;
     card.add(glow);
 
     // Breathing
-    new TWEEN.Tween(glowMat).to({ opacity: 0.2 }, 800).yoyo(true).repeat(Infinity).start();
-    new TWEEN.Tween(glow.scale).to({ x: 1.15, y: 1.15 }, 800).yoyo(true).repeat(Infinity).start();
+    const breathTween1 = new TWEEN.Tween(glowMat).to({ opacity: 0.2 }, 800).yoyo(true).repeat(Infinity).start();
+    const breathTween2 = new TWEEN.Tween(glow.scale).to({ x: 1.15, y: 1.15 }, 800).yoyo(true).repeat(Infinity).start();
+    highlightTweensRef.current.push(breathTween1, breathTween2);
 
     // 3. Flash
     const flashGeo = new THREE.PlaneGeometry(
@@ -507,16 +557,21 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     });
     const flash = new THREE.Mesh(flashGeo, flashMat);
     flash.position.z = 1;
+    flash.userData.isHighlightEffect = true;
     card.add(flash);
-    new TWEEN.Tween(flashMat)
+    const flashTween = new TWEEN.Tween(flashMat)
       .to({ opacity: 0 }, 500)
       .onComplete(() => card.remove(flash))
       .start();
+    highlightTweensRef.current.push(flashTween);
   };
 
   // 重置视角 / Reset View
   const resetView = (onComplete?: () => void) => {
     if (!cameraRef.current || !planetGroupRef.current) return;
+
+    // Clear highlight effects
+    clearHighlight();
 
     // Reset Camera
     const p1 = new Promise<void>((resolve) => {
@@ -529,9 +584,11 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     });
 
     // Reset Planet Rotation
+    // Only reset X (pitch) to 0 to make planet upright. Keep Y (yaw) as is to avoid spinning back.
+    // 仅重置 X 轴为 0 使星球直立。保持 Y 轴不变以避免回旋。
     const p2 = new Promise<void>((resolve) => {
       new TWEEN.Tween(planetGroupRef.current!.rotation)
-        .to({ x: 0, y: 0 }, 1200)
+        .to({ x: 0 }, 1200)
         .easing(TWEEN.Easing.Quadratic.Out)
         .onComplete(() => resolve())
         .start();

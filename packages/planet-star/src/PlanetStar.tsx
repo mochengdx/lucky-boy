@@ -182,13 +182,17 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
     // Close modal immediately
     setState("IDLE");
 
-    // Reset view in background
-    resetView();
-
-    // Start next round immediately if requested
-    if (autoStart) {
-      handleStart(false);
-    }
+    // Reset view, then start next round if requested
+    // 重置视角，如果需要则在完成后开始下一轮
+    resetView(() => {
+      if (autoStart) {
+        // Wait 0.2s before starting next round
+        // 调整完成后暂停 0.2s 再开始
+        setTimeout(() => {
+          handleStart(false);
+        }, 200);
+      }
+    });
   };
 
   // 仅重置视角 / Reset View Only

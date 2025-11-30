@@ -8,7 +8,7 @@
     "dev:devtools": "pnpm -w --filter \"p,ckages/devtools\" dev",
     "build": "pnpm -w run build",
     "build:types": "pnpm -w run build:types",
-    "build:core": "pnpm -w -r build",
+    "build:planet-star": "pnpm --filter @lucky-boy/planet-star build",
     "test": "pnpm -w -r test",
     "lint": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/*",
     "lint:fix": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/* --fix",

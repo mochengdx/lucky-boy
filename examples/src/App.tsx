@@ -8,7 +8,7 @@ export default function App() {
   // Generate some mock data for demonstration
   const mockUsers = React.useMemo(() => {
     const users: User[] = [];
-    const count = 2000;
+    const count = 20971;
     const startId = 15587772722;
     const avatarUrl = "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ";
 
