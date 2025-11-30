@@ -280,6 +280,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   />
                 </div>
               </div>
+
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider border-b border-gray-700 pb-2">
+                  其他提示
+                </h3>
+                <TextInput
+                  label="演示数据提示"
+                  value={config.text.msgDemoData}
+                  onChange={(v) => handleTextChange("msgDemoData", v)}
+                />
+              </div>
             </div>
           )}
         </div>

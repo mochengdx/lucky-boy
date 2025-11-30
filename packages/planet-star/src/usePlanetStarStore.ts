@@ -37,6 +37,9 @@ export interface PlanetStarTextConfig {
   btnAutoStart: string;
   btnWait: string;
   btnNext: string;
+
+  // Messages
+  msgDemoData: string;
 }
 
 // 配置接口 / Configuration Interface
@@ -82,7 +85,8 @@ export const DEFAULT_CONFIG: PlanetStarConfig = {
     modalMessage: "感谢您为平台带来的独特价值",
     btnAutoStart: "自动开始",
     btnWait: "等待操作",
-    btnNext: "下一轮"
+    btnNext: "下一轮",
+    msgDemoData: "当前为演示数据"
   },
   cardCount: 200,
   radius: 600,

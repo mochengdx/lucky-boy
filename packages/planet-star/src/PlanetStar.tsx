@@ -16,7 +16,8 @@ export interface PlanetStarRef {
 }
 
 export interface PlanetStarProps {
-  users?: User[];
+  users?: User[] | Promise<User[]>;
+  demoUsers?: User[];
 }
 
 /**
@@ -25,7 +26,7 @@ export interface PlanetStarProps {
  * 这是一个基于 planetPlus.html 的 React 组件实现。
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
-export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users }, ref) => {
+export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, demoUsers }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig } = usePlanetStarStore();
   const { stopLottery, resetView } = usePlanetStarScene(containerRef);
@@ -36,6 +37,10 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users },
   const [autoNextCount, setAutoNextCount] = useState<number | null>(null);
   // 设置弹窗状态 / Settings Modal State
   const [showSettings, setShowSettings] = useState(false);
+  // 数据加载状态 / Data Loading State
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  // 是否使用演示数据 / Is Demo Data
+  const [isDemoData, setIsDemoData] = useState(false);
 
   // 初始化数据 / Initialize Data
   useEffect(() => {
@@ -53,11 +58,45 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users },
 
   // 监听 users 属性变化 / Watch users prop
   useEffect(() => {
-    if (users && users.length > 0) {
-      setAllUsers(users);
-      setVisibleUsers(users.slice(0, config.cardCount));
-    }
-  }, [users, config.cardCount]);
+    console.log("PlanetStar: users prop changed", users);
+    if (!users) return;
+    const handleUsersUpdate = async () => {
+      // Case 1: Array
+      if (Array.isArray(users)) {
+        if (users.length > 0) {
+          setAllUsers(users);
+          setVisibleUsers(users.slice(0, config.cardCount));
+          setIsDemoData(false);
+        }
+        return;
+      }
+
+      // Case 2: Promise / Thenable
+      if (users && typeof (users as any).then === "function") {
+        setIsLoadingData(true);
+        debugger;
+        try {
+          const data = await users;
+          if (data && Array.isArray(data) && data.length > 0) {
+            setAllUsers(data);
+            setVisibleUsers(data.slice(0, config.cardCount));
+            setIsDemoData(false);
+          }
+        } catch (err) {
+          console.warn("Failed to load users from promise, falling back to demoUsers", err);
+          if (demoUsers && demoUsers.length > 0) {
+            setAllUsers(demoUsers);
+            setVisibleUsers(demoUsers.slice(0, config.cardCount));
+            setIsDemoData(true);
+          }
+        } finally {
+          setIsLoadingData(false);
+        }
+      }
+    };
+
+    handleUsersUpdate();
+  }, [users, demoUsers, config.cardCount]);
 
   // 自动停止逻辑 / Auto Stop Logic
   useEffect(() => {
@@ -208,6 +247,23 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users },
 
       {/* 设置弹窗 / Settings Modal */}
       {showSettings && <SettingsModal onClose={() => setShowSettings(false)} onSave={handleSaveSettings} />}
+
+      {/* Loading Overlay */}
+      {isLoadingData && (
+        <div className="absolute inset-0 flex items-center justify-center z-50 bg-black/50 backdrop-blur-sm">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      )}
+
+      {/* Demo Data Warning */}
+      {isDemoData && (
+        <div className="absolute top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+          <div className="bg-yellow-500/20 border border-yellow-500/50 text-yellow-200 px-6 py-2 rounded-full backdrop-blur-md text-sm font-medium shadow-[0_0_15px_rgba(234,179,8,0.3)] animate-pulse flex items-center gap-2">
+            <span className="text-lg">⚠️</span>
+            {config.text.msgDemoData}
+          </div>
+        </div>
+      )}
     </div>
   );
 });
