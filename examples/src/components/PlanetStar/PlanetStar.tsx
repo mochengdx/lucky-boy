@@ -9,7 +9,7 @@ import { DEFAULT_CONFIG, generateUsers, usePlanetStarStore } from "./usePlanetSt
 /**
  * PlanetStar Component
  *
- * 这是一个基于 planetPlus.html 的 React 组件实现。
+ * 这是一个基于 的 React 组件实现。
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
 export default function PlanetStar() {

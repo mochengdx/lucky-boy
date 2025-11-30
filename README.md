@@ -1,32 +1,39 @@
-# Name: **Chameleon**
+# Lucky Boy
 
-## Overview:
+**Lucky Boy** is a project containing interactive 3D components, primarily focusing on lottery and visualization tools.
 
-**Chameleon** is a flexible and highly extensible 3D rendering and interaction framework designed to work seamlessly across various WebGL engines, including Three.js, Galacean, and more. It provides a modular pipeline that allows developers to load, render, and interact with 3D models efficiently, while also enabling custom extensions and interactions.
+## Packages
 
-With **Chameleon**, developers can easily load complex 3D models (e.g., GLTF) and control their size, rotation, and position via intuitive touch or mouse interactions. The project supports multi-stage rendering pipelines, from initialization and resource loading to rendering and post-processing. Additionally, it offers a powerful plugin system that allows for the dynamic addition of custom shaders, materials, or rendering effects.
+### PlanetStar (`@lucky-boy/planet-star`)
 
-The framework is designed with scalability in mind, making it suitable for both small-scale applications and large-scale 3D visualization projects. Real-time model manipulation, debugging tools, and seamless engine adaptation are core features of **Chameleon**, providing a rich user experience for both developers and end-users.
+A specialized 3D lottery component featuring a rotating planet of user cards.
 
----
+- **Location**: `packages/planet-star`
+- **Key Tech**: React, Three.js, Zustand
+- **Features**:
+  - 3D Visualization of user cards on a sphere
+  - Lottery Logic (Start, Stop, Winner Selection)
+  - Screen Recording & Screenshot tools
+  - Async Data Loading
 
-## Key Features:
+## Development
 
-- **Cross-Engine Compatibility:** Built to work with WebGL engines like Three.js, Galacean, and others, making it highly adaptable for different project needs.
-- **Interactive 3D Controls:** Enable intuitive manipulation of models with touch or mouse input for zooming, rotating, and translating.
-- **Modular Architecture:** Highly extensible pipeline where each stage of the process (e.g., model loading, rendering, post-processing) can be customized and extended with plugins.
-- **Real-Time Debugging:** Built-in tools for developers to visualize the rendering pipeline, log events, and inspect model states during the development process.
-- **Plugin Support:** Easily extendable with custom plugins for shaders, materials, or other rendering effects.
-- **Optimized for Performance:** Lightweight and efficient, with optimization strategies that reduce CPU and GPU load for smoother user experiences.
+### Installation
 
----
+```bash
+pnpm install
+```
 
-## Perfect For:
+### Running Examples
 
-- **3D Model Visualization:** For games, interactive websites, and AR/VR applications.
-- **Custom Render Pipelines:** Extend existing engines with specific rendering requirements.
-- **Interactive Content:** Provide rich, real-time user interaction with 3D models and scenes.
+To run the example project:
 
----
+```bash
+pnpm dev:examples
+```
 
-**Chameleon** is designed to give developers full control over the 3D experience, whether they are building simple models or complex, interactive 3D environments.
+### Building
+
+```bash
+pnpm build:core
+```

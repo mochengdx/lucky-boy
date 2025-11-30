@@ -1,14 +1,14 @@
 {
   "name": "luckyboy",
   "version": "1.0.0",
-  "description": "Chameleon is a flexible and highly extensible 3D rendering and interaction framework designed to work seamlessly across various WebGL engines, including Three.js, Galacean, and more. It provides a modular pipeline that allows developers to load, render, and interact with 3D models efficiently, while also enabling custom extensions and interactions.",
+  "description": "A collection of high-performance, interactive 3D components and utilities.",
   "main": "index.js",
   "scripts": {
     "dev:examples": "pnpm -w --filter \"packages/examples\" dev",
     "dev:devtools": "pnpm -w --filter \"p,ckages/devtools\" dev",
     "build": "pnpm -w run build",
     "build:types": "pnpm -w run build:types",
-    "build:core": "pnpm -w -r build",
+    "build:planet-star": "pnpm --filter @lucky-boy/planet-star build",
     "test": "pnpm -w -r test",
     "lint": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/*",
     "lint:fix": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/* --fix",
