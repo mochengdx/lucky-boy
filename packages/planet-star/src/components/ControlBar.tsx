@@ -12,6 +12,7 @@ interface ControlBarProps {
   onStartRecord?: () => void;
   onStopRecord?: () => void;
   isRecording?: boolean;
+  showBottomControls?: boolean;
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
@@ -24,7 +25,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   onScreenshot,
   onStartRecord,
   onStopRecord,
-  isRecording
+  isRecording,
+  showBottomControls = true
 }) => {
   const { state, config } = usePlanetStarStore();
   const { text } = config;
@@ -100,7 +102,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
       </div>
 
       {/* Right Bottom Controls */}
-      {config.showBottomControls && (
+      {showBottomControls && (
         <div className="absolute bottom-4 right-0 md:bottom-6 bg-white/5 backdrop-blur-xl border border-white/10 p-1.5 md:p-2 rounded-full flex gap-1 md:gap-2 pointer-events-auto scale-90 md:scale-100 origin-bottom-right">
           {config.showTools && (
             <>

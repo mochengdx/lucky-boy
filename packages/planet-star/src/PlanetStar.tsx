@@ -18,6 +18,7 @@ export interface PlanetStarRef {
 export interface PlanetStarProps {
   users?: User[] | Promise<User[]>;
   demoUsers?: User[];
+  showBottomControls?: boolean;
 }
 
 /**
@@ -26,7 +27,7 @@ export interface PlanetStarProps {
  * 这是一个基于 planetPlus.html 的 React 组件实现。
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
-export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, demoUsers }, ref) => {
+export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, demoUsers, showBottomControls = true }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig } = usePlanetStarStore();
   const { stopLottery, resetView } = usePlanetStarScene(containerRef);
@@ -320,6 +321,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
           onStartRecord={handleStartRecord}
           onStopRecord={handleStopRecord}
           isRecording={isRecording}
+          showBottomControls={showBottomControls}
         />
       </div>
 

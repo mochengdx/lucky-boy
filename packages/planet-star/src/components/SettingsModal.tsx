@@ -68,16 +68,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 />
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
-                <label className="text-sm font-medium text-gray-300">显示右下角控制栏 (设置/全屏)</label>
-                <input
-                  type="checkbox"
-                  checked={config.showBottomControls}
-                  onChange={(e) => updateConfig({ showBottomControls: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
-                />
-              </div>
-
               {/* BGM URL Input */}
               <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
                 <label className="text-sm font-medium text-gray-300">背景音乐链接 (BGM)</label>
