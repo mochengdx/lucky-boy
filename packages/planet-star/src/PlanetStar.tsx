@@ -4,7 +4,7 @@ import { ResultModal } from "./components/ResultModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { TopInfo } from "./components/TopInfo";
 import { usePlanetStarScene } from "./usePlanetStarScene";
-import { DEFAULT_CONFIG, usePlanetStarStore, type User } from "./usePlanetStarStore";
+import { DEFAULT_CONFIG, usePlanetStarStore, type PlanetStarConfig, type User } from "./usePlanetStarStore";
 
 export interface PlanetStarRef {
   start: (withCountdown?: boolean) => void;
@@ -15,9 +15,10 @@ export interface PlanetStarRef {
   openSettings: () => void;
 }
 
-export interface PlanetStarProps {
+export interface PlanetStarProps extends Partial<PlanetStarConfig> {
   users?: User[] | Promise<User[]>;
   demoUsers?: User[];
+  showBottomControls?: boolean;
 }
 
 /**
@@ -26,7 +27,8 @@ export interface PlanetStarProps {
  * 这是一个基于 planetPlus.html 的 React 组件实现。
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
-export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, demoUsers }, ref) => {
+export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref) => {
+  const { users, demoUsers, showBottomControls = true, ...configProps } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig } = usePlanetStarStore();
   const { stopLottery, resetView } = usePlanetStarScene(containerRef);
@@ -49,18 +51,31 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
   // 初始化数据 / Initialize Data
   useEffect(() => {
     // Load config from local storage
-    const savedConfig = localStorage.getItem("lotteryConfig_v3");
-    if (savedConfig) {
+    const savedConfigStr = localStorage.getItem("lotteryConfig_v3");
+    let savedConfig: Partial<PlanetStarConfig> = {};
+    if (savedConfigStr) {
       try {
-        const parsed = JSON.parse(savedConfig);
-        setConfig({ ...DEFAULT_CONFIG, ...parsed });
+        savedConfig = JSON.parse(savedConfigStr);
       } catch (e) {
         console.error("Failed to load config", e);
       }
     }
-  }, []);
 
-  // 监听 users 属性变化 / Watch users prop
+    // Merge: Default -> Saved -> Props
+    // 优先级：Props > Local Storage > Default
+    const mergedConfig: PlanetStarConfig = {
+      ...DEFAULT_CONFIG,
+      ...savedConfig,
+      ...configProps,
+      text: {
+        ...DEFAULT_CONFIG.text,
+        ...(savedConfig.text || {}),
+        ...(configProps.text || {})
+      }
+    };
+
+    setConfig(mergedConfig);
+  }, [JSON.stringify(configProps)]); // Use stringify to avoid deep dependency issues    // 监听 users 属性变化 / Watch users prop
   // Handles data loading from props, supporting both Array and Promise.
   // 处理来自 props 的数据加载，支持数组和 Promise。
   useEffect(() => {
@@ -320,6 +335,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>(({ users, d
           onStartRecord={handleStartRecord}
           onStopRecord={handleStopRecord}
           isRecording={isRecording}
+          showBottomControls={showBottomControls}
         />
       </div>
 

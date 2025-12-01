@@ -68,6 +68,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 />
               </div>
 
+              {/* BGM URL Input */}
+              <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
+                <label className="text-sm font-medium text-gray-300">背景音乐链接 (BGM)</label>
+                <input
+                  type="text"
+                  value={config.bgmUrl || ""}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // Allow empty or validate URL
+                    updateConfig({ bgmUrl: val });
+                  }}
+                  placeholder="https://example.com/music.mp3"
+                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 ${
+                    config.bgmUrl && !/^https?:\/\/.+/.test(config.bgmUrl) ? "border-red-500" : "border-gray-700"
+                  }`}
+                />
+                {config.bgmUrl && !/^https?:\/\/.+/.test(config.bgmUrl) && (
+                  <p className="text-xs text-red-400">请输入有效的网络地址 (http/https)</p>
+                )}
+                <p className="text-xs text-gray-500">支持 mp3, wav, ogg 等格式的网络地址</p>
+              </div>
+
               {/* Sliders */}
               <SettingSlider
                 label="自动开始延迟 (秒)"

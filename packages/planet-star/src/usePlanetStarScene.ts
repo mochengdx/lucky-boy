@@ -48,7 +48,9 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     let dist = targetRadius / Math.tan(fov / 2);
 
     if (aspect < 1) {
-      dist = dist / aspect;
+      // On mobile (portrait), bring camera closer to make planet look larger
+      // 在移动端（竖屏），拉近相机距离使星球看起来更大
+      dist = (dist / aspect) * 0.85;
     }
     // Clamp min distance to avoid being inside
     return Math.max(dist, 800);
@@ -131,50 +133,60 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(window.innerWidth, window.innerHeight);
       cameraRef.current.position.z = getIdealDistance();
+
+      // Rebuild cards on resize to update scale if switching between mobile/desktop
+      // 调整大小时重建卡片，以便在移动/桌面切换时更新缩放
+      rebuildCards();
     };
     window.addEventListener("resize", onResize);
 
     // Animation Loop
     // 动画循环 / Animation Loop
     const animate = (time: number) => {
-      animRef.current = requestAnimationFrame(animate);
-      // 更新 Tween 动画 / Update Tween animations
-      (TWEEN as any).update(time);
+      try {
+        animRef.current = requestAnimationFrame(animate);
+        // 更新 Tween 动画 / Update Tween animations
+        (TWEEN as any).update(time);
 
-      const store = usePlanetStarStore.getState();
-      const currentState = store.state;
-      const currentConfig = store.config;
+        const store = usePlanetStarStore.getState();
+        const currentState = store.state;
+        const currentConfig = store.config;
 
-      let currentSpinSpeed = 0;
+        let currentSpinSpeed = 0;
 
-      // 根据状态设置旋转速度 / Set spin speed based on state
-      if (currentState === "SPINNING") currentSpinSpeed = currentConfig.spinSpeedMax;
-      else if (currentState === "IDLE") currentSpinSpeed = 0.002;
-      else currentSpinSpeed = 0;
+        // 根据状态设置旋转速度 / Set spin speed based on state
+        if (currentState === "SPINNING") currentSpinSpeed = currentConfig.spinSpeedMax;
+        else if (currentState === "IDLE") currentSpinSpeed = 0.002;
+        else currentSpinSpeed = 0;
 
-      // 旋转星球组 / Rotate Planet Group
-      if (currentState !== "RESULT" && planetGroupRef.current) {
-        planetGroupRef.current.rotation.y -= currentSpinSpeed;
-      }
-
-      // Particle Animation
-      // 粒子动画更新 / Update Particle Animation
-      if (particlesRef.current) {
-        const particles = particlesRef.current;
-        const pos = particles.geometry.attributes.position.array as Float32Array;
-        const vels = particles.geometry.userData.vels;
-        for (let i = 0; i < currentConfig.particleCount; i++) {
-          pos[i * 3] += vels[i * 3] * 0.1;
-          pos[i * 3 + 1] += vels[i * 3 + 1] * 0.1;
-          // 边界检查与重置 / Boundary check and reset
-          if (pos[i * 3] > 2000) pos[i * 3] = -2000;
-          if (pos[i * 3 + 1] > 2000) pos[i * 3 + 1] = -2000;
+        // 旋转星球组 / Rotate Planet Group
+        if (currentState !== "RESULT" && planetGroupRef.current) {
+          planetGroupRef.current.rotation.y -= currentSpinSpeed;
         }
-        particles.geometry.attributes.position.needsUpdate = true;
-      }
 
-      // 渲染场景 / Render Scene
-      renderer.render(scene, camera);
+        // Particle Animation
+        // 粒子动画更新 / Update Particle Animation
+        if (particlesRef.current) {
+          const particles = particlesRef.current;
+          const pos = particles.geometry.attributes.position.array as Float32Array;
+          const vels = particles.geometry.userData.vels;
+          for (let i = 0; i < currentConfig.particleCount; i++) {
+            pos[i * 3] += vels[i * 3] * 0.1;
+            pos[i * 3 + 1] += vels[i * 3 + 1] * 0.1;
+            // 边界检查与重置 / Boundary check and reset
+            if (pos[i * 3] > 2000) pos[i * 3] = -2000;
+            if (pos[i * 3 + 1] > 2000) pos[i * 3 + 1] = -2000;
+          }
+          particles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // 渲染场景 / Render Scene
+        renderer.render(scene, camera);
+      } catch (e) {
+        console.error("Three.js rendering error, resetting page...", e);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+        window.location.reload();
+      }
     };
     animate(0);
 
@@ -253,8 +265,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
       // Create Card Mesh
       // 创建卡片网格
+      // Increase scale on mobile for better visibility
+      // 在移动端增加缩放比例以提高可见性
+      const isMobile = window.innerWidth < 768;
+      const mobileScale = isMobile ? 1.5 : 1;
+      const finalScale = config.cardScale * mobileScale;
+
       const card = new THREE.Mesh(
-        new THREE.PlaneGeometry(config.cardWidth * config.cardScale, config.cardHeight * config.cardScale),
+        new THREE.PlaneGeometry(config.cardWidth * finalScale, config.cardHeight * finalScale),
         new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true })
       );
       card.position.copy(pos);

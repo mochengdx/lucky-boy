@@ -65,6 +65,7 @@ export interface PlanetStarConfig {
   nicknameLimit: number; // Max characters for nickname / 昵称最大字符数
   nicknameFontSize: number; // Font size for nickname / 昵称字体大小
   showTools: boolean; // Whether to show screenshot/record tools / 是否显示截图/录屏工具
+  bgmUrl: string; // Background music URL / 背景音乐地址
 }
 
 export const DEFAULT_CONFIG: PlanetStarConfig = {
@@ -99,16 +100,17 @@ export const DEFAULT_CONFIG: PlanetStarConfig = {
   autoStartNextRound: true,
   autoStartDelay: 2000,
   spinDuration: 3000,
-  totalUsers: 20000,
+  totalUsers: 20971,
   swapInterval: 5000,
-  swapCount: 20,
+  swapCount: 5,
   particleCount: 1000,
-  particleSpeedMax: 10,
+  particleSpeedMax: 2,
   cardScale: 1.0,
-  avatarSize: 1.0,
-  nicknameLimit: 6,
-  nicknameFontSize: 30,
-  showTools: false
+  avatarSize: 0.6,
+  nicknameLimit: 8,
+  nicknameFontSize: 24,
+  showTools: true,
+  bgmUrl: ""
 };
 
 interface PlanetStarStore {
