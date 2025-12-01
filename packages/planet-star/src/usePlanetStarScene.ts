@@ -48,7 +48,9 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     let dist = targetRadius / Math.tan(fov / 2);
 
     if (aspect < 1) {
-      dist = dist / aspect;
+      // On mobile (portrait), bring camera closer to make planet look larger
+      // 在移动端（竖屏），拉近相机距离使星球看起来更大
+      dist = (dist / aspect) * 0.85;
     }
     // Clamp min distance to avoid being inside
     return Math.max(dist, 800);
@@ -131,6 +133,10 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(window.innerWidth, window.innerHeight);
       cameraRef.current.position.z = getIdealDistance();
+
+      // Rebuild cards on resize to update scale if switching between mobile/desktop
+      // 调整大小时重建卡片，以便在移动/桌面切换时更新缩放
+      rebuildCards();
     };
     window.addEventListener("resize", onResize);
 
@@ -253,8 +259,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
       // Create Card Mesh
       // 创建卡片网格
+      // Increase scale on mobile for better visibility
+      // 在移动端增加缩放比例以提高可见性
+      const isMobile = window.innerWidth < 768;
+      const mobileScale = isMobile ? 1.5 : 1;
+      const finalScale = config.cardScale * mobileScale;
+
       const card = new THREE.Mesh(
-        new THREE.PlaneGeometry(config.cardWidth * config.cardScale, config.cardHeight * config.cardScale),
+        new THREE.PlaneGeometry(config.cardWidth * finalScale, config.cardHeight * finalScale),
         new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true })
       );
       card.position.copy(pos);

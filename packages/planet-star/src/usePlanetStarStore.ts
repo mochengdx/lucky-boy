@@ -65,6 +65,7 @@ export interface PlanetStarConfig {
   nicknameLimit: number; // Max characters for nickname / 昵称最大字符数
   nicknameFontSize: number; // Font size for nickname / 昵称字体大小
   showTools: boolean; // Whether to show screenshot/record tools / 是否显示截图/录屏工具
+  showBottomControls: boolean; // Whether to show bottom right controls (settings, fullscreen) / 是否显示右下角控制栏（设置、全屏）
   bgmUrl: string; // Background music URL / 背景音乐地址
 }
 
@@ -110,6 +111,7 @@ export const DEFAULT_CONFIG: PlanetStarConfig = {
   nicknameLimit: 8,
   nicknameFontSize: 24,
   showTools: true,
+  showBottomControls: true,
   bgmUrl: ""
 };
 
