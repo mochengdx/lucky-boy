@@ -109,7 +109,7 @@ export const BgmPlayer: React.FC = () => {
           viewBox="0 0 1024 1024"
           version="1.1"
           xmlns="http://www.w3.org/2000/svg"
-          className={`w-4 h-4 md:w-5 md:h-5 ${isGrayed ? "grayscale opacity-50" : ""}`}
+          className={`w-4 h-4 ${isGrayed ? "grayscale opacity-50" : ""}`}
         >
           <path d="M405.333333 704m-192 0a192 192 0 1 0 384 0 192 192 0 1 0-384 0Z" fill="#E91E63"></path>
           <path d="M512 128v576h85.333333V298.666667l234.666667 64v-149.333334z" fill="#E91E63"></path>
