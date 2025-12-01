@@ -1,12 +1,13 @@
 import React from "react";
 import { usePlanetStarStore } from "../usePlanetStarStore";
+import { BgmPlayer } from "./BgmPlayer";
 
 export const TopInfo: React.FC = () => {
   const { allUsers, state, config } = usePlanetStarStore();
   const { text } = config;
 
   return (
-    <div className="flex justify-between items-start pointer-events-auto">
+    <div className="flex justify-between items-start pointer-events-auto w-full">
       <div className="bg-[#111827] rounded-xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.5)] text-white border border-white/10 backdrop-blur-md">
         <h1 className="text-3xl font-black mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#1dd1a1] via-[#a685e6] to-[#ff6b6b] tracking-wide">
           {text.title}
@@ -39,6 +40,8 @@ export const TopInfo: React.FC = () => {
           </span>
         </div>
       </div>
+
+      <BgmPlayer />
     </div>
   );
 };
