@@ -9,7 +9,9 @@ interface ResultModalProps {
 
 export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount, onClose }) => {
   const { config } = usePlanetStarStore();
-  const { text } = config;
+  const { text, showResultAutoButton, showResultNextButton } = config;
+  const hasActionButtons = showResultAutoButton || showResultNextButton;
+  const actionGridColumns = showResultAutoButton && showResultNextButton ? "grid-cols-2" : "grid-cols-1";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
@@ -47,22 +49,28 @@ export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount,
             ID: {winner.id.slice(0, 2)}***{winner.id.slice(-4)}
           </p>
 
-          <div className="w-full bg-gray-800/50 rounded-xl p-3 border border-gray-700/50 flex items-center gap-3 mb-6">
+          <div className="w-full bg-gray-800/50 rounded-xl p-3 border border-gray-700/50 flex flex-col items-center gap-3 mb-6">
             <span className="text-2xl">💖</span>
-            <div className="text-white text-sm font-medium">{text.modalMessage}</div>
+            <div className="text-white text-sm font-medium text-center leading-relaxed">{text.modalMessage}</div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 w-full border-t border-white/10 pt-4">
-            <button className="py-3 rounded-lg text-sm font-medium bg-gray-700/50 text-gray-400 cursor-default">
-              {autoNextCount !== null ? `${text.btnAutoStart} (${autoNextCount}s)` : text.btnWait}
-            </button>
-            <button
-              onClick={() => onClose(true)}
-              className="bg-gradient-to-r from-[#ff7eb3] to-[#1dd1a1] text-white py-3 rounded-lg text-sm font-bold hover:opacity-90 transition"
-            >
-              {text.btnNext} →
-            </button>
-          </div>
+          {hasActionButtons && (
+            <div className={`grid ${actionGridColumns} gap-3 w-full border-t border-white/10 pt-4`}>
+              {showResultAutoButton && (
+                <button className="py-3 rounded-lg text-sm font-medium bg-gray-700/50 text-gray-400 cursor-default">
+                  {autoNextCount !== null ? `${text.btnAutoStart} (${autoNextCount}s)` : text.btnWait}
+                </button>
+              )}
+              {showResultNextButton && (
+                <button
+                  onClick={() => onClose(true)}
+                  className="bg-gradient-to-r from-[#ff7eb3] to-[#1dd1a1] text-white py-3 rounded-lg text-sm font-bold hover:opacity-90 transition"
+                >
+                  {text.btnNext} →
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

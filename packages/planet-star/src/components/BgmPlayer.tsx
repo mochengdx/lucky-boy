@@ -1,31 +1,52 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { usePlanetStarStore } from "../usePlanetStarStore";
 
 export const BgmPlayer: React.FC = () => {
   const { config } = usePlanetStarStore();
-  const { bgmUrl } = config;
+  const { bgmUrl, loopBgm } = config;
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pendingAutoPlayRef = useRef(false);
+  const initialLoopRef = useRef(loopBgm);
+
+  const playAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !audio.src) return;
+
+    audio
+      .play()
+      .then(() => {
+        setIsPlaying(true);
+        setError(null);
+        setIsLoading(false);
+        pendingAutoPlayRef.current = false;
+      })
+      .catch((e: unknown) => {
+        console.warn("Auto-play failed", e);
+        setIsPlaying(false);
+        setIsLoading(false);
+        if (e instanceof DOMException && e.name === "NotAllowedError") {
+          pendingAutoPlayRef.current = false;
+        } else {
+          pendingAutoPlayRef.current = true;
+        }
+      });
+  }, []);
 
   // Initialize audio element
   useEffect(() => {
     const audio = new Audio();
-    audio.loop = true;
+    audio.loop = initialLoopRef.current;
     audioRef.current = audio;
 
     const handleCanPlay = () => {
       setIsLoading(false);
       setError(null);
-      // Auto-play if it was playing before or if we want auto-play (optional, but browsers block it usually)
-      // For now, we just wait for user interaction unless we were already playing
-      if (isPlaying) {
-        audio.play().catch((e) => {
-          console.warn("Auto-play blocked", e);
-          setIsPlaying(false);
-        });
+      if (pendingAutoPlayRef.current) {
+        playAudio();
       }
     };
 
@@ -34,6 +55,7 @@ export const BgmPlayer: React.FC = () => {
       setIsLoading(false);
       setError("Failed to load audio");
       setIsPlaying(false);
+      pendingAutoPlayRef.current = false;
     };
 
     audio.addEventListener("canplaythrough", handleCanPlay);
@@ -45,7 +67,14 @@ export const BgmPlayer: React.FC = () => {
       audio.removeEventListener("error", handleError);
       audioRef.current = null;
     };
-  }, []);
+  }, [playAudio]);
+
+  // Handle loop flag changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.loop = loopBgm;
+    }
+  }, [loopBgm]);
 
   // Handle URL changes
   useEffect(() => {
@@ -56,6 +85,7 @@ export const BgmPlayer: React.FC = () => {
       audioRef.current.src = "";
       setIsPlaying(false);
       setError(null);
+      pendingAutoPlayRef.current = false;
       return;
     }
 
@@ -63,12 +93,9 @@ export const BgmPlayer: React.FC = () => {
     setError(null);
     audioRef.current.src = bgmUrl;
     audioRef.current.load();
-
-    // If we were playing, try to continue playing the new track
-    if (isPlaying) {
-      audioRef.current.play().catch(() => setIsPlaying(false));
-    }
-  }, [bgmUrl]);
+    pendingAutoPlayRef.current = true;
+    playAudio();
+  }, [bgmUrl, playAudio]);
 
   // Toggle Play/Pause
   const togglePlay = () => {
@@ -77,14 +104,10 @@ export const BgmPlayer: React.FC = () => {
     if (isPlaying) {
       audioRef.current.pause();
       setIsPlaying(false);
+      pendingAutoPlayRef.current = false;
     } else {
-      audioRef.current
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch((e) => {
-          console.error("Play failed", e);
-          // Often due to interaction policy
-        });
+      pendingAutoPlayRef.current = false;
+      playAudio();
     }
   };
 

@@ -66,6 +66,10 @@ export interface PlanetStarConfig {
   nicknameFontSize: number; // Font size for nickname / 昵称字体大小
   showTools: boolean; // Whether to show screenshot/record tools / 是否显示截图/录屏工具
   bgmUrl: string; // Background music URL / 背景音乐地址
+  loopBgm: boolean; // Whether to loop background music / 背景音乐是否循环
+  remoteUsersUrl: string; // Remote users data URL / 远端用户数据地址
+  showResultAutoButton: boolean; // Whether to show auto-start button in result modal
+  showResultNextButton: boolean; // Whether to show next button in result modal
 }
 
 export const DEFAULT_CONFIG: PlanetStarConfig = {
@@ -110,7 +114,12 @@ export const DEFAULT_CONFIG: PlanetStarConfig = {
   nicknameLimit: 8,
   nicknameFontSize: 24,
   showTools: true,
-  bgmUrl: ""
+  bgmUrl: "https://mdn.alipayobjects.com/chain_myent/afts/file/XUs7Qbee2A0AAAAAgHAAAAgAevN2AQBr",
+  loopBgm: true,
+  remoteUsersUrl:
+    "https://mdn.alipayobjects.com/chain_myent/afts/file/mFVkRZySEOcAAAAAdpAAAAgAevN2AABr?t=FEpAvUyx_4Mo_b8qvvucmbjfwxXTq8T-3-_nBHcqt88DAAAAZAAAdvNpOXyX",
+  showResultAutoButton: true,
+  showResultNextButton: true
 };
 
 interface PlanetStarStore {

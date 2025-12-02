@@ -1,46 +1,15 @@
-import React, { useState } from "react";
-
 import { PlanetStar, type User } from "@lucky-boy/planet-star";
 
+const REMOTE_USERS_URL =
+  "https://mdn.alipayobjects.com/chain_myent/afts/file/mFVkRZySEOcAAAAAdpAAAAgAevN2AABr?t=FEpAvUyx_4Mo_b8qvvucmbjfwxXTq8T-3-_nBHcqt88DAAAAZAAAdvNpOXyX";
+const FALLBACK_AVATAR_URL = "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ";
+
+const DEMO_USERS: User[] = Array.from({ length: 50 }, (_, index) => ({
+  id: `demo-${index + 1}`,
+  name: `鲸友${index + 1}`,
+  avatarUrl: FALLBACK_AVATAR_URL
+}));
+
 export default function App() {
-  const [view, setView] = useState<"lottery" | "planet" | "star">("lottery");
-
-  // Generate some mock data for demonstration
-  const mockUsers = React.useMemo(() => {
-    const users: User[] = [];
-    const count = 20971;
-    const startId = 15587772722;
-    const avatarUrl = "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ";
-
-    for (let i = 0; i < count; i++) {
-      users.push({
-        id: (startId + i).toString(),
-        name: `藏品${i + 1}`,
-        avatarUrl: avatarUrl
-      });
-    }
-    return users;
-  }, []);
-
-  // Simulate a promise that fetches users
-  const usersPromise = React.useMemo(() => {
-    return new Promise<User[]>((_resolve, reject) => {
-      console.log("Start fetching users...");
-      setTimeout(() => {
-        debugger;
-        // Scenario 1: Success
-        // _resolve(mockUsers);
-        // _resolve(mockUsers);
-        // Scenario 2: Failure (Trigger fallback to demoUsers)
-        reject(new Error("Simulated network error"));
-      }, 2000);
-    });
-  }, [mockUsers]);
-
-  return (
-    <React.Fragment>
-      {/* @ts-ignore */}
-      <PlanetStar users={usersPromise} demoUsers={mockUsers} />
-    </React.Fragment>
-  );
+  return <PlanetStar remoteUsersUrl={REMOTE_USERS_URL} demoUsers={DEMO_USERS} />;
 }

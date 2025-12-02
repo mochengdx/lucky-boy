@@ -13,6 +13,7 @@ interface ControlBarProps {
   onStopRecord?: () => void;
   isRecording?: boolean;
   showBottomControls?: boolean;
+  shortcutHint?: string;
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
@@ -26,7 +27,8 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   onStartRecord,
   onStopRecord,
   isRecording,
-  showBottomControls = true
+  showBottomControls = true,
+  shortcutHint
 }) => {
   const { state, config } = usePlanetStarStore();
   const { text } = config;
@@ -100,6 +102,12 @@ export const ControlBar: React.FC<ControlBarProps> = ({
           ↺
         </button>
       </div>
+
+      {shortcutHint && (
+        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] md:text-xs text-gray-400 bg-black/40 border border-white/5 px-3 py-1 rounded-full whitespace-nowrap">
+          {shortcutHint}
+        </div>
+      )}
 
       {/* Right Bottom Controls */}
       {showBottomControls && (
