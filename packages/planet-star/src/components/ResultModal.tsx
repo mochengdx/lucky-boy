@@ -51,7 +51,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount,
           </p>
 
           <div className="w-full bg-gray-800/50 rounded-xl p-3 border border-gray-700/50 flex flex-col items-center gap-3 mb-6">
-            <span className="text-2xl">💖</span>
+            {/* <span className="text-2xl">💖</span> */}
             <div className="text-white text-sm font-medium text-center leading-relaxed">{text.modalMessage}</div>
           </div>
 
