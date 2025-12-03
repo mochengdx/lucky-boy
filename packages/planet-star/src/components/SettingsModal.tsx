@@ -69,6 +69,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
               </div>
 
               <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">显示快捷提示</label>
+                <input
+                  type="checkbox"
+                  checked={config.showHelper}
+                  onChange={(e) => updateConfig({ showHelper: e.target.checked })}
+                  className="h-5 w-5 accent-cyan-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
                 <label className="text-sm font-medium text-gray-300">结果弹窗显示“自动开始”按钮</label>
                 <input
                   type="checkbox"

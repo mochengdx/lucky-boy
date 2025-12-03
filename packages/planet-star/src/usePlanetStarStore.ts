@@ -65,6 +65,7 @@ export interface PlanetStarConfig {
   nicknameLimit: number; // Max characters for nickname / 昵称最大字符数
   nicknameFontSize: number; // Font size for nickname / 昵称字体大小
   showTools: boolean; // Whether to show screenshot/record tools / 是否显示截图/录屏工具
+  showHelper: boolean; // Whether to show helper hints / 是否显示快捷提示
   bgmUrl: string; // Background music URL / 背景音乐地址
   loopBgm: boolean; // Whether to loop background music / 背景音乐是否循环
   remoteUsersUrl: string; // Remote users data URL / 远端用户数据地址
@@ -114,6 +115,7 @@ export const DEFAULT_CONFIG: PlanetStarConfig = {
   nicknameLimit: 8,
   nicknameFontSize: 24,
   showTools: true,
+  showHelper: true,
   bgmUrl: "https://mdn.alipayobjects.com/chain_myent/afts/file/XUs7Qbee2A0AAAAAgHAAAAgAevN2AQBr",
   loopBgm: true,
   remoteUsersUrl:

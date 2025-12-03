@@ -75,6 +75,24 @@ const mapRemoteUsers = (data: unknown): User[] => {
   return result;
 };
 
+const composeConfig = (overrides: Array<Partial<PlanetStarConfig> | undefined>): PlanetStarConfig => {
+  return overrides.reduce<PlanetStarConfig>(
+    (current, override) => {
+      if (!override) return current;
+      const { text: overrideText, ...rest } = override;
+      return {
+        ...current,
+        ...rest,
+        text: {
+          ...current.text,
+          ...(overrideText ?? {})
+        }
+      };
+    },
+    { ...DEFAULT_CONFIG, text: { ...DEFAULT_CONFIG.text } }
+  );
+};
+
 export interface PlanetStarRef {
   start: (withCountdown?: boolean) => void;
   pause: () => void;
@@ -88,6 +106,7 @@ export interface PlanetStarProps extends Partial<PlanetStarConfig> {
   users?: User[];
   demoUsers?: User[];
   showBottomControls?: boolean;
+  configUrl?: string;
 }
 
 /**
@@ -97,7 +116,9 @@ export interface PlanetStarProps extends Partial<PlanetStarConfig> {
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
 export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref) => {
-  const { users, demoUsers, showBottomControls = true, ...configProps } = props;
+  const { users, demoUsers, configUrl, showBottomControls = true, ...configOverrides } = props;
+  const configOverridesKey = useMemo(() => JSON.stringify(configOverrides), [configOverrides]);
+  const overridesForMerge = useMemo(() => configOverrides as Partial<PlanetStarConfig>, [configOverridesKey]);
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
     usePlanetStarStore();
@@ -130,6 +151,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   const [isRecording, setIsRecording] = useState(false);
   // 控制栏可见性 / Control bar visibility
   const [areControlsVisible, setAreControlsVisible] = useState(true);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const controlToggleShortcut = "Ctrl/Cmd + Shift + H";
@@ -138,30 +160,53 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   useEffect(() => {
     // Load config from local storage
     const savedConfigStr = localStorage.getItem("lotteryConfig_v3");
-    let savedConfig: Partial<PlanetStarConfig> = {};
+    let savedConfig: Partial<PlanetStarConfig> | undefined;
     if (savedConfigStr) {
       try {
-        savedConfig = JSON.parse(savedConfigStr);
+        const parsed = JSON.parse(savedConfigStr);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          savedConfig = parsed as Partial<PlanetStarConfig>;
+        }
       } catch (e) {
         console.error("Failed to load config", e);
       }
     }
 
-    // Merge: Default -> Saved -> Props
-    // 优先级：Props > Local Storage > Default
-    const mergedConfig: PlanetStarConfig = {
-      ...DEFAULT_CONFIG,
-      ...savedConfig,
-      ...configProps,
-      text: {
-        ...DEFAULT_CONFIG.text,
-        ...(savedConfig.text || {}),
-        ...(configProps.text || {})
+    setConfig(composeConfig([savedConfig, overridesForMerge]));
+
+    if (!configUrl) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadRemoteConfig = async () => {
+      try {
+        const response = await fetch(configUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Failed to fetch config: ${response.status} ${response.statusText}`);
+        }
+
+        const payload = await response.json();
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          throw new Error("Invalid config payload");
+        }
+
+        if (cancelled) return;
+
+        const remoteConfig = payload as Partial<PlanetStarConfig>;
+        setConfig(composeConfig([savedConfig, remoteConfig, overridesForMerge]));
+      } catch (error) {
+        console.warn("Failed to load remote config", error);
       }
     };
 
-    setConfig(mergedConfig);
-  }, [JSON.stringify(configProps)]); // Use stringify to avoid deep dependency issues
+    loadRemoteConfig();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [configUrl, overridesForMerge, setConfig]);
 
   // Load user data either from props or via configured remote URL.
   // 根据传入的用户数据或配置的远端地址加载抽奖名单。
@@ -256,6 +301,25 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [showBottomControls]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+
+    const handleViewportChange = (event: MediaQueryListEvent | MediaQueryList) => {
+      setIsDesktopViewport(event.matches);
+    };
+
+    handleViewportChange(mediaQuery);
+
+    const listener = (event: MediaQueryListEvent) => handleViewportChange(event);
+    mediaQuery.addEventListener("change", listener);
+
+    return () => {
+      mediaQuery.removeEventListener("change", listener);
+    };
+  }, []);
 
   // 自动停止逻辑 / Auto Stop Logic
   useEffect(() => {
@@ -471,11 +535,11 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
             onStopRecord={handleStopRecord}
             isRecording={isRecording}
             showBottomControls={showBottomControls}
-            shortcutHint={`快捷键：${controlToggleShortcut} 切换控制面板`}
+            shortcutHint={config.showHelper ? `快捷键：${controlToggleShortcut} 切换控制面板` : undefined}
           />
         )}
 
-        {!areControlsVisible && showBottomControls && (
+        {!areControlsVisible && showBottomControls && isDesktopViewport && config.showHelper && (
           <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 pointer-events-none">
             <div className="flex items-center gap-2 bg-white/5 border border-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs md:text-sm text-gray-200 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
               <span className="text-lg">❔</span>

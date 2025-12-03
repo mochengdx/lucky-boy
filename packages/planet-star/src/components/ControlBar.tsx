@@ -104,7 +104,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
       </div>
 
       {shortcutHint && (
-        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] md:text-xs text-gray-400 bg-black/40 border border-white/5 px-3 py-1 rounded-full whitespace-nowrap">
+        <div className="hidden md:block absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-gray-400 bg-black/40 border border-white/5 px-3 py-1 rounded-full whitespace-nowrap pointer-events-none">
           {shortcutHint}
         </div>
       )}
