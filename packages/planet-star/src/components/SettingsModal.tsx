@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { usePlanetStarStore, type PlanetStarTextConfig } from "../usePlanetStarStore";
+import type { PlanetStarTextConfig } from "../types";
+import { usePlanetStarStore } from "../usePlanetStarStore";
 
 interface SettingsModalProps {
   onClose: () => void;

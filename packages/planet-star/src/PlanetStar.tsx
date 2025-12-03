@@ -3,8 +3,9 @@ import { ControlBar } from "./components/ControlBar";
 import { ResultModal } from "./components/ResultModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { TopInfo } from "./components/TopInfo";
+import type { PlanetStarConfig, User } from "./types";
 import { usePlanetStarScene } from "./usePlanetStarScene";
-import { DEFAULT_CONFIG, usePlanetStarStore, type PlanetStarConfig, type User } from "./usePlanetStarStore";
+import { FALLBACK_PLANET_STAR_CONFIG, usePlanetStarStore } from "./usePlanetStarStore";
 
 interface RemoteUser {
   uid?: number | string;
@@ -75,7 +76,10 @@ const mapRemoteUsers = (data: unknown): User[] => {
   return result;
 };
 
-const composeConfig = (overrides: Array<Partial<PlanetStarConfig> | undefined>): PlanetStarConfig => {
+const composeConfig = (
+  baseConfig: PlanetStarConfig,
+  overrides: Array<Partial<PlanetStarConfig> | undefined>
+): PlanetStarConfig => {
   return overrides.reduce<PlanetStarConfig>(
     (current, override) => {
       if (!override) return current;
@@ -89,7 +93,7 @@ const composeConfig = (overrides: Array<Partial<PlanetStarConfig> | undefined>):
         }
       };
     },
-    { ...DEFAULT_CONFIG, text: { ...DEFAULT_CONFIG.text } }
+    { ...baseConfig, text: { ...baseConfig.text } }
   );
 };
 
@@ -103,6 +107,7 @@ export interface PlanetStarRef {
 }
 
 export interface PlanetStarProps extends Partial<PlanetStarConfig> {
+  defaultConfig?: PlanetStarConfig;
   users?: User[];
   demoUsers?: User[];
   showBottomControls?: boolean;
@@ -116,9 +121,20 @@ export interface PlanetStarProps extends Partial<PlanetStarConfig> {
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
 export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref) => {
-  const { users, demoUsers, configUrl, showBottomControls = true, ...configOverrides } = props;
+  const {
+    users,
+    demoUsers,
+    configUrl,
+    showBottomControls = true,
+    defaultConfig: customDefaultConfig,
+    ...configOverrides
+  } = props;
   const configOverridesKey = useMemo(() => JSON.stringify(configOverrides), [configOverrides]);
   const overridesForMerge = useMemo(() => configOverrides as Partial<PlanetStarConfig>, [configOverridesKey]);
+  const baseConfig = useMemo(
+    () => composeConfig(FALLBACK_PLANET_STAR_CONFIG, [customDefaultConfig]),
+    [customDefaultConfig]
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
     usePlanetStarStore();
@@ -172,7 +188,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
       }
     }
 
-    setConfig(composeConfig([savedConfig, overridesForMerge]));
+    setConfig(composeConfig(baseConfig, [savedConfig, overridesForMerge]));
 
     if (!configUrl) {
       return;
@@ -195,7 +211,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         if (cancelled) return;
 
         const remoteConfig = payload as Partial<PlanetStarConfig>;
-        setConfig(composeConfig([savedConfig, remoteConfig, overridesForMerge]));
+        setConfig(composeConfig(baseConfig, [savedConfig, remoteConfig, overridesForMerge]));
       } catch (error) {
         console.warn("Failed to load remote config", error);
       }
@@ -206,7 +222,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     return () => {
       cancelled = true;
     };
-  }, [configUrl, overridesForMerge, setConfig]);
+  }, [baseConfig, configUrl, overridesForMerge, setConfig]);
 
   // Load user data either from props or via configured remote URL.
   // 根据传入的用户数据或配置的远端地址加载抽奖名单。

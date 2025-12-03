@@ -1,5 +1,6 @@
 import React from "react";
-import { usePlanetStarStore, type User } from "../usePlanetStarStore";
+import type { User } from "../types";
+import { usePlanetStarStore } from "../usePlanetStarStore";
 
 interface ResultModalProps {
   winner: User;
