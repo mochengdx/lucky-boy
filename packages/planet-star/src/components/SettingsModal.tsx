@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { usePlanetStarStore, type PlanetStarTextConfig } from "../usePlanetStarStore";
+import type { PlanetStarTextConfig } from "../types";
+import { usePlanetStarStore } from "../usePlanetStarStore";
 
 interface SettingsModalProps {
   onClose: () => void;
@@ -68,6 +69,59 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 />
               </div>
 
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">显示快捷提示</label>
+                <input
+                  type="checkbox"
+                  checked={config.showHelper}
+                  onChange={(e) => updateConfig({ showHelper: e.target.checked })}
+                  className="h-5 w-5 accent-cyan-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">结果弹窗显示“自动开始”按钮</label>
+                <input
+                  type="checkbox"
+                  checked={config.showResultAutoButton}
+                  onChange={(e) => updateConfig({ showResultAutoButton: e.target.checked })}
+                  className="h-5 w-5 accent-cyan-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">结果弹窗显示“下一轮”按钮</label>
+                <input
+                  type="checkbox"
+                  checked={config.showResultNextButton}
+                  onChange={(e) => updateConfig({ showResultNextButton: e.target.checked })}
+                  className="h-5 w-5 accent-cyan-500"
+                />
+              </div>
+
+              {/* Remote Data URL Input */}
+              <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
+                <label className="text-sm font-medium text-gray-300">远端用户数据链接</label>
+                <input
+                  type="text"
+                  value={config.remoteUsersUrl || ""}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    updateConfig({ remoteUsersUrl: val });
+                  }}
+                  placeholder="https://example.com/users.json"
+                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 ${
+                    config.remoteUsersUrl && !/^https?:\/\/.+/.test(config.remoteUsersUrl)
+                      ? "border-red-500"
+                      : "border-gray-700"
+                  }`}
+                />
+                {config.remoteUsersUrl && !/^https?:\/\/.+/.test(config.remoteUsersUrl) && (
+                  <p className="text-xs text-red-400">请输入以 http/https 开头的有效链接</p>
+                )}
+                <p className="text-xs text-gray-500">用于拉取远端抽奖名单的 JSON 数据</p>
+              </div>
+
               {/* BGM URL Input */}
               <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
                 <label className="text-sm font-medium text-gray-300">背景音乐链接 (BGM)</label>
@@ -88,6 +142,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   <p className="text-xs text-red-400">请输入有效的网络地址 (http/https)</p>
                 )}
                 <p className="text-xs text-gray-500">支持 mp3, wav, ogg 等格式的网络地址</p>
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">背景音乐循环播放</label>
+                <input
+                  type="checkbox"
+                  checked={config.loopBgm}
+                  onChange={(e) => updateConfig({ loopBgm: e.target.checked })}
+                  className="h-5 w-5 accent-cyan-500"
+                />
               </div>
 
               {/* Sliders */}

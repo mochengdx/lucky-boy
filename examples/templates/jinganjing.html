@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D 金刚经 - 流光手写特效</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #000;
+        font-family: "Kaiti", "STKaiti", "楷体", serif; /* 尝试使用系统书法字体 */
+      }
+      #canvas-container {
+        width: 100vw;
+        height: 100vh;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+      }
+      #loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #ffd700;
+        font-size: 24px;
+        z-index: 2;
+        pointer-events: none;
+        transition: opacity 1s;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading">正在经变...</div>
+    <div id="canvas-container"></div>
+
+    <!-- Import Three.js as ES Modules -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+      import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+      import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+
+      // --- 配置参数 ---
+      const CONFIG = {
+        textColor: 0xffaa00, // 基础金
+        glowColor: 0xffd700, // 发光金
+        bgColor: 0x050505, // 深邃黑背景
+        particleCount: 1500, // 背景粒子数量
+        textSpeed: 0.3 // 书写速度
+      };
+
+      // --- 金刚经片段 ---
+      const SUTRA_TEXT = `如是我闻。一时佛在舍卫国。
+祇树给孤独园。与大比丘众。
+千二百五十人俱。尔时世尊。
+食时。著衣持钵。入舍卫大城乞食。
+于其城中。次第乞已。还至本处。
+饭食讫。收衣钵。洗足已。
+敷座而坐。`;
+
+      let scene, camera, renderer, composer, controls;
+      let particles, particleSystem;
+      let textMeshes = [];
+      let clock = new THREE.Clock();
+
+      init();
+      animate();
+
+      function init() {
+        // 1. 场景初始化
+        const container = document.getElementById("canvas-container");
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(CONFIG.bgColor, 0.02); // 添加雾效增加深邃感
+
+        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 15);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ReinhardToneMapping;
+        container.appendChild(renderer.domElement);
+
+        // 2. 后处理 (Bloom 发光效果)
+        const renderScene = new RenderPass(scene, camera);
+
+        // 分辨率, 强度, 半径, 阈值
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+        bloomPass.strength = 1.2; // 发光强度
+        bloomPass.radius = 0.5; // 发光扩散半径
+        bloomPass.threshold = 0.1; // 发光阈值
+
+        composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        // 3. 创建背景流光粒子 (金粉掉落效果)
+        createBackgroundParticles();
+
+        // 4. 创建经文 (使用Canvas绘制贴图 + 自定义Shader)
+        createSutraText();
+
+        // 5. 控制器
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxDistance = 30;
+        controls.minDistance = 5;
+        // 限制垂直旋转角度，保持庄严感
+        controls.maxPolarAngle = Math.PI / 1.5;
+        controls.minPolarAngle = Math.PI / 3;
+
+        // 6. 事件监听
+        window.addEventListener("resize", onWindowResize);
+
+        // 隐藏Loading
+        setTimeout(() => {
+          const loading = document.getElementById("loading");
+          if (loading) loading.style.opacity = 0;
+        }, 1000);
+      }
+
+      // --- 核心功能：创建动态文字 ---
+      function createSutraText() {
+        // 将文本分割成竖排的行
+        const lines = SUTRA_TEXT.split("\n");
+        const group = new THREE.Group();
+
+        // 布局参数
+        const lineHeight = 10;
+        const lineWidth = 1.5;
+        const startX = (lines.length * lineWidth) / 2;
+
+        lines.forEach((lineText, index) => {
+          if (!lineText.trim()) return;
+
+          // 1. 生成文字纹理
+          const texture = createTextTexture(lineText);
+
+          // 2. 自定义 Shader Material 用于实现 "书写" 效果
+          const material = new THREE.ShaderMaterial({
+            uniforms: {
+              uTexture: { value: texture },
+              uTime: { value: 0 },
+              uColor: { value: new THREE.Color(CONFIG.textColor) },
+              uRevealSpeed: { value: CONFIG.textSpeed }, // 书写速度
+              uDelay: { value: index * 1.5 } // 每行的延迟
+            },
+            vertexShader: `
+                        varying vec2 vUv;
+                        varying vec3 vPos;
+                        uniform float uTime;
+                        
+                        void main() {
+                            vUv = uv;
+                            vPos = position;
+                            
+                            // 增加一点微风吹拂的摆动感
+                            vec3 pos = position;
+                            pos.z += sin(pos.y * 0.5 + uTime * 0.5) * 0.2; 
+                            
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+                        }
+                    `,
+            fragmentShader: `
+                        uniform sampler2D uTexture;
+                        uniform vec3 uColor;
+                        uniform float uTime;
+                        uniform float uRevealSpeed;
+                        uniform float uDelay;
+                        
+                        varying vec2 vUv;
+                        
+                        // 伪随机函数，用于生成噪点溶解效果
+                        float random(vec2 st) {
+                            return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
+                        }
+
+                        void main() {
+                            vec4 texColor = texture2D(uTexture, vUv);
+                            
+                            // 如果纹理透明度低，直接丢弃
+                            if (texColor.a < 0.1) discard;
+                            
+                            // 计算书写进度 (uv.y 从 1 到 0)
+                            // 我们希望文字从上(y=1)到下(y=0)显示
+                            // time需要减去delay
+                            float effectiveTime = max(0.0, uTime - uDelay);
+                            float progress = effectiveTime * uRevealSpeed;
+                            
+                            // 简单的从上到下揭示
+                            // 1.0 - vUv.y 是从上到下的坐标(0~1)
+                            float revealY = 1.0 - vUv.y;
+                            
+                            // 边缘柔化 + 噪点溶解
+                            float noise = random(vUv * 20.0) * 0.1;
+                            float mask = smoothstep(progress - 0.1 - noise, progress + noise, revealY);
+                            
+                            // 反转 mask，因为我们想显示 progress 之前的部分
+                            float alpha = 1.0 - mask;
+                            
+                            // 额外的流光闪烁效果
+                            float shimmer = sin(vUv.y * 10.0 - uTime * 2.0) * 0.3 + 0.7;
+                            
+                            vec3 finalColor = uColor * shimmer;
+                            
+                            // 结合贴图自身的alpha和我们的mask
+                            gl_FragColor = vec4(finalColor, texColor.a * alpha);
+                        }
+                    `,
+            transparent: true,
+            side: THREE.DoubleSide,
+            depthWrite: false, // 防止透明遮挡问题
+            blending: THREE.AdditiveBlending // 叠加混合，更亮
+          });
+
+          // 3. 创建网格
+          // 宽高比根据文字长度动态调整，假设每个字高度一致
+          const geometry = new THREE.PlaneGeometry(2, 10, 32, 32);
+          const mesh = new THREE.Mesh(geometry, material);
+
+          // 排列位置：从右向左排布 (古代书写习惯)
+          mesh.position.x = startX - index * lineWidth * 1.5;
+          mesh.position.y = 0;
+
+          group.add(mesh);
+          textMeshes.push(mesh);
+        });
+
+        scene.add(group);
+      }
+
+      // 辅助：在 Canvas 上绘制竖排文字
+      function createTextTexture(text) {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        // 设置高分辨率以保证清晰度
+        const fontSize = 80;
+        const w = 256;
+        const h = 1024; // 足够长的画布来容纳竖排文字
+        canvas.width = w;
+        canvas.height = h;
+
+        // 字体样式
+        ctx.font = `bold ${fontSize}px "KaiTi", "STKaiti", "LiSu", serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#ffffff"; // 纹理用白色，颜色在Shader中染成金色
+
+        // 竖排绘制逻辑
+        const x = w / 2;
+        let y = 50;
+        const lineHeight = fontSize * 1.1;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          ctx.fillText(char, x, y);
+          y += lineHeight;
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.needsUpdate = true;
+        // 过滤设置以平滑文字
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        return texture;
+      }
+
+      // --- 背景流光粒子系统 ---
+      function createBackgroundParticles() {
+        const geometry = new THREE.BufferGeometry();
+        const positions = [];
+        const speeds = [];
+        const sizes = [];
+
+        for (let i = 0; i < CONFIG.particleCount; i++) {
+          // 随机分布在场景中
+          const x = (Math.random() - 0.5) * 40;
+          const y = (Math.random() - 0.5) * 40;
+          const z = (Math.random() - 0.5) * 20 - 5; // 稍微靠后一点
+
+          positions.push(x, y, z);
+          speeds.push(Math.random() * 0.05 + 0.02); // 下落速度
+          sizes.push(Math.random() * 0.5);
+        }
+
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute("speed", new THREE.Float32BufferAttribute(speeds, 1));
+        geometry.setAttribute("size", new THREE.Float32BufferAttribute(sizes, 1));
+
+        // 使用 ShaderMaterial 让粒子更好看（金色光点）
+        const material = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uColor: { value: new THREE.Color(CONFIG.glowColor) }
+          },
+          vertexShader: `
+                    attribute float size;
+                    attribute float speed;
+                    uniform float uTime;
+                    varying float vAlpha;
+
+                    void main() {
+                        vec3 pos = position;
+                        // 让y轴持续下降
+                        float fallOffset = uTime * speed * 10.0;
+                        pos.y = mod(pos.y - fallOffset + 20.0, 40.0) - 20.0;
+                        
+                        // 简单的摆动
+                        pos.x += sin(uTime * 0.5 + pos.y) * 0.2;
+
+                        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                        gl_PointSize = size * (300.0 / -mvPosition.z);
+                        gl_Position = projectionMatrix * mvPosition;
+
+                        // 越低越透明
+                        vAlpha = smoothstep(-20.0, 10.0, pos.y); 
+                    }
+                `,
+          fragmentShader: `
+                    uniform vec3 uColor;
+                    varying float vAlpha;
+
+                    void main() {
+                        // 绘制圆形粒子
+                        vec2 xy = gl_PointCoord.xy - vec2(0.5);
+                        float ll = length(xy);
+                        if(ll > 0.5) discard;
+
+                        // 中心亮，边缘暗
+                        float strength = (0.5 - ll) * 2.0;
+                        gl_FragColor = vec4(uColor, strength * vAlpha);
+                    }
+                `,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        particleSystem = new THREE.Points(geometry, material);
+        scene.add(particleSystem);
+      }
+
+      function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        composer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const elapsedTime = clock.getElapsedTime();
+
+        controls.update();
+
+        // 更新所有文字 Shader 的时间
+        textMeshes.forEach((mesh) => {
+          if (mesh.material.uniforms) {
+            mesh.material.uniforms.uTime.value = elapsedTime;
+          }
+        });
+
+        // 更新背景粒子 Shader 的时间
+        if (particleSystem) {
+          particleSystem.material.uniforms.uTime.value = elapsedTime;
+          // 缓慢旋转整个粒子系统
+          particleSystem.rotation.y = elapsedTime * 0.05;
+        }
+
+        // 使用 Composer 渲染 (含Bloom)
+        composer.render();
+      }
+    </script>
+  </body>
+</html>

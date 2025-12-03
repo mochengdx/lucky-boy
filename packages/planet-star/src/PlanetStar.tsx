@@ -1,10 +1,101 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { ControlBar } from "./components/ControlBar";
 import { ResultModal } from "./components/ResultModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { TopInfo } from "./components/TopInfo";
+import type { PlanetStarConfig, User } from "./types";
 import { usePlanetStarScene } from "./usePlanetStarScene";
-import { DEFAULT_CONFIG, usePlanetStarStore, type PlanetStarConfig, type User } from "./usePlanetStarStore";
+import { FALLBACK_PLANET_STAR_CONFIG, usePlanetStarStore } from "./usePlanetStarStore";
+
+interface RemoteUser {
+  uid?: number | string;
+  nick_name?: unknown;
+  avatar_link?: string | null;
+}
+
+const FALLBACK_AVATAR_URL = "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ";
+
+const sanitizeAvatarUrl = (url?: string | null) => {
+  if (!url) {
+    return FALLBACK_AVATAR_URL;
+  }
+
+  const normalized = String(url).trim().replace(/\s+/g, "");
+
+  if (!/^https?:\/\//i.test(normalized)) {
+    return FALLBACK_AVATAR_URL;
+  }
+
+  return normalized;
+};
+
+const resolveDisplayName = (rawName: RemoteUser["nick_name"], fallback: string) => {
+  if (typeof rawName === "string") {
+    const trimmed = rawName.trim();
+    if (trimmed.length > 0) {
+      return trimmed;
+    }
+    return fallback;
+  }
+
+  if (rawName != null) {
+    const stringified = String(rawName).trim();
+    return stringified.length > 0 ? stringified : fallback;
+  }
+
+  return fallback;
+};
+
+const mapRemoteUsers = (data: unknown): User[] => {
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid users payload");
+  }
+
+  const deduped = new Map<string, User>();
+
+  (data as RemoteUser[]).forEach((user, index) => {
+    if (!user || typeof user !== "object") {
+      return;
+    }
+
+    const id = user.uid ? String(user.uid) : `remote-${index}`;
+    const name = resolveDisplayName(user.nick_name, `藏家${index + 1}`);
+    const avatarUrl = sanitizeAvatarUrl(user.avatar_link);
+
+    if (!deduped.has(id)) {
+      deduped.set(id, { id, name, avatarUrl });
+    }
+  });
+
+  const result = Array.from(deduped.values());
+
+  if (result.length === 0) {
+    throw new Error("No valid remote users");
+  }
+
+  return result;
+};
+
+const composeConfig = (
+  baseConfig: PlanetStarConfig,
+  overrides: Array<Partial<PlanetStarConfig> | undefined>
+): PlanetStarConfig => {
+  return overrides.reduce<PlanetStarConfig>(
+    (current, override) => {
+      if (!override) return current;
+      const { text: overrideText, ...rest } = override;
+      return {
+        ...current,
+        ...rest,
+        text: {
+          ...current.text,
+          ...(overrideText ?? {})
+        }
+      };
+    },
+    { ...baseConfig, text: { ...baseConfig.text } }
+  );
+};
 
 export interface PlanetStarRef {
   start: (withCountdown?: boolean) => void;
@@ -16,9 +107,11 @@ export interface PlanetStarRef {
 }
 
 export interface PlanetStarProps extends Partial<PlanetStarConfig> {
-  users?: User[] | Promise<User[]>;
+  defaultConfig?: PlanetStarConfig;
+  users?: User[];
   demoUsers?: User[];
   showBottomControls?: boolean;
+  configUrl?: string;
 }
 
 /**
@@ -28,10 +121,36 @@ export interface PlanetStarProps extends Partial<PlanetStarConfig> {
  * 它包含了一个 3D 星球抽奖场景，以及配套的 UI 控制（开始、暂停、停止、结果展示、设置）。
  */
 export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref) => {
-  const { users, demoUsers, showBottomControls = true, ...configProps } = props;
+  const {
+    users,
+    demoUsers,
+    configUrl,
+    showBottomControls = true,
+    defaultConfig: customDefaultConfig,
+    ...configOverrides
+  } = props;
+  const configOverridesKey = useMemo(() => JSON.stringify(configOverrides), [configOverrides]);
+  const overridesForMerge = useMemo(() => configOverrides as Partial<PlanetStarConfig>, [configOverridesKey]);
+  const baseConfig = useMemo(
+    () => composeConfig(FALLBACK_PLANET_STAR_CONFIG, [customDefaultConfig]),
+    [customDefaultConfig]
+  );
   const containerRef = useRef<HTMLDivElement>(null);
-  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig } = usePlanetStarStore();
+  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
+    usePlanetStarStore();
   const { stopLottery, resetView } = usePlanetStarScene(containerRef);
+
+  const fallbackDemoUsers = useMemo<User[]>(() => {
+    if (demoUsers && demoUsers.length > 0) {
+      return demoUsers;
+    }
+
+    return Array.from({ length: 50 }, (_, index) => ({
+      id: `demo-${index + 1}`,
+      name: `鲸友${index + 1}`,
+      avatarUrl: FALLBACK_AVATAR_URL
+    }));
+  }, [demoUsers]);
 
   // 倒计时状态 / Countdown State
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -43,85 +162,180 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   const [isLoadingData, setIsLoadingData] = useState(false);
   // 是否使用演示数据 / Is Demo Data
   const [isDemoData, setIsDemoData] = useState(false);
+  const [demoWarning, setDemoWarning] = useState<string | null>(null);
   // 录屏状态 / Recording State
   const [isRecording, setIsRecording] = useState(false);
+  // 控制栏可见性 / Control bar visibility
+  const [areControlsVisible, setAreControlsVisible] = useState(true);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
+  const controlToggleShortcut = "Ctrl/Cmd + Shift + H";
 
   // 初始化数据 / Initialize Data
   useEffect(() => {
     // Load config from local storage
     const savedConfigStr = localStorage.getItem("lotteryConfig_v3");
-    let savedConfig: Partial<PlanetStarConfig> = {};
+    let savedConfig: Partial<PlanetStarConfig> | undefined;
     if (savedConfigStr) {
       try {
-        savedConfig = JSON.parse(savedConfigStr);
+        const parsed = JSON.parse(savedConfigStr);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          savedConfig = parsed as Partial<PlanetStarConfig>;
+        }
       } catch (e) {
         console.error("Failed to load config", e);
       }
     }
 
-    // Merge: Default -> Saved -> Props
-    // 优先级：Props > Local Storage > Default
-    const mergedConfig: PlanetStarConfig = {
-      ...DEFAULT_CONFIG,
-      ...savedConfig,
-      ...configProps,
-      text: {
-        ...DEFAULT_CONFIG.text,
-        ...(savedConfig.text || {}),
-        ...(configProps.text || {})
+    setConfig(composeConfig(baseConfig, [savedConfig, overridesForMerge]));
+
+    if (!configUrl) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadRemoteConfig = async () => {
+      try {
+        const response = await fetch(configUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Failed to fetch config: ${response.status} ${response.statusText}`);
+        }
+
+        const payload = await response.json();
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          throw new Error("Invalid config payload");
+        }
+
+        if (cancelled) return;
+
+        const remoteConfig = payload as Partial<PlanetStarConfig>;
+        setConfig(composeConfig(baseConfig, [savedConfig, remoteConfig, overridesForMerge]));
+      } catch (error) {
+        console.warn("Failed to load remote config", error);
       }
     };
 
-    setConfig(mergedConfig);
-  }, [JSON.stringify(configProps)]); // Use stringify to avoid deep dependency issues    // 监听 users 属性变化 / Watch users prop
-  // Handles data loading from props, supporting both Array and Promise.
-  // 处理来自 props 的数据加载，支持数组和 Promise。
-  useEffect(() => {
-    console.log("PlanetStar: users prop changed", users);
-    if (!users) return;
-    const handleUsersUpdate = async () => {
-      // Case 1: Array
-      // 直接传入数组的情况 / Direct array input
-      if (Array.isArray(users)) {
-        if (users.length > 0) {
-          setAllUsers(users);
-          setVisibleUsers(users.slice(0, config.cardCount));
-          setIsDemoData(false);
-        }
-        return;
-      }
+    loadRemoteConfig();
 
-      // Case 2: Promise / Thenable
-      // 传入 Promise 的情况（异步加载） / Promise input (async loading)
-      if (users && typeof (users as any).then === "function") {
-        setIsLoadingData(true);
-        debugger;
-        try {
-          const data = await users;
-          if (data && Array.isArray(data) && data.length > 0) {
-            setAllUsers(data);
-            setVisibleUsers(data.slice(0, config.cardCount));
-            setIsDemoData(false);
-          }
-        } catch (err) {
-          console.warn("Failed to load users from promise, falling back to demoUsers", err);
-          // Fallback to demo data on error
-          // 出错时降级使用演示数据
-          if (demoUsers && demoUsers.length > 0) {
-            setAllUsers(demoUsers);
-            setVisibleUsers(demoUsers.slice(0, config.cardCount));
-            setIsDemoData(true);
-          }
-        } finally {
+    return () => {
+      cancelled = true;
+    };
+  }, [baseConfig, configUrl, overridesForMerge, setConfig]);
+
+  // Load user data either from props or via configured remote URL.
+  // 根据传入的用户数据或配置的远端地址加载抽奖名单。
+  useEffect(() => {
+    // Case 1: Direct users array provided via props
+    if (Array.isArray(users) && users.length > 0) {
+      setAllUsers(users);
+      setVisibleUsers(users.slice(0, config.cardCount));
+      setIsDemoData(false);
+      setDemoWarning(null);
+      setIsLoadingData(false);
+      return;
+    }
+
+    const sourceUrl = (config.remoteUsersUrl || "").trim();
+
+    if (!sourceUrl) {
+      // No remote URL configured, fall back to demo users
+      setAllUsers(fallbackDemoUsers);
+      setVisibleUsers(fallbackDemoUsers.slice(0, config.cardCount));
+      setIsDemoData(true);
+      setDemoWarning("未配置远端数据地址，已使用演示数据");
+      setIsLoadingData(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadRemoteUsers = async () => {
+      setIsLoadingData(true);
+      setDemoWarning(null);
+
+      try {
+        const response = await fetch(sourceUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Failed to fetch users: ${response.status} ${response.statusText}`);
+        }
+
+        const payload = await response.json();
+        const mappedUsers = mapRemoteUsers(payload);
+
+        if (cancelled) return;
+
+        setAllUsers(mappedUsers);
+        setVisibleUsers(mappedUsers.slice(0, config.cardCount));
+        setIsDemoData(false);
+        setDemoWarning(null);
+      } catch (error) {
+        console.error("Failed to load remote users, falling back to demo data", error);
+        if (cancelled) return;
+
+        setAllUsers(fallbackDemoUsers);
+        setVisibleUsers(fallbackDemoUsers.slice(0, config.cardCount));
+        setIsDemoData(true);
+        setDemoWarning("远端数据异常，已使用演示数据");
+      } finally {
+        if (!cancelled) {
           setIsLoadingData(false);
         }
       }
     };
 
-    handleUsersUpdate();
-  }, [users, demoUsers, config.cardCount]);
+    loadRemoteUsers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [users, config.remoteUsersUrl, fallbackDemoUsers]);
+
+  useEffect(() => {
+    setVisibleUsers(allUsers.slice(0, config.cardCount));
+  }, [allUsers, config.cardCount, setVisibleUsers]);
+
+  useEffect(() => {
+    if (!showBottomControls) {
+      setAreControlsVisible(false);
+      return undefined;
+    }
+
+    setAreControlsVisible(true);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "h") {
+        event.preventDefault();
+        setAreControlsVisible((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showBottomControls]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+
+    const handleViewportChange = (event: MediaQueryListEvent | MediaQueryList) => {
+      setIsDesktopViewport(event.matches);
+    };
+
+    handleViewportChange(mediaQuery);
+
+    const listener = (event: MediaQueryListEvent) => handleViewportChange(event);
+    mediaQuery.addEventListener("change", listener);
+
+    return () => {
+      mediaQuery.removeEventListener("change", listener);
+    };
+  }, []);
 
   // 自动停止逻辑 / Auto Stop Logic
   useEffect(() => {
@@ -324,19 +538,31 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         )}
 
         {/* 底部控制栏 / Bottom Control Bar */}
-        <ControlBar
-          onStart={() => handleStart(true)}
-          onPause={handlePause}
-          onStop={handleStop}
-          onResetView={handleResetView}
-          onOpenSettings={() => setShowSettings(true)}
-          onToggleFullscreen={toggleFullScreen}
-          onScreenshot={handleScreenshot}
-          onStartRecord={handleStartRecord}
-          onStopRecord={handleStopRecord}
-          isRecording={isRecording}
-          showBottomControls={showBottomControls}
-        />
+        {areControlsVisible && (
+          <ControlBar
+            onStart={() => handleStart(true)}
+            onPause={handlePause}
+            onStop={handleStop}
+            onResetView={handleResetView}
+            onOpenSettings={() => setShowSettings(true)}
+            onToggleFullscreen={toggleFullScreen}
+            onScreenshot={handleScreenshot}
+            onStartRecord={handleStartRecord}
+            onStopRecord={handleStopRecord}
+            isRecording={isRecording}
+            showBottomControls={showBottomControls}
+            shortcutHint={config.showHelper ? `快捷键：${controlToggleShortcut} 切换控制面板` : undefined}
+          />
+        )}
+
+        {!areControlsVisible && showBottomControls && isDesktopViewport && config.showHelper && (
+          <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 pointer-events-none">
+            <div className="flex items-center gap-2 bg-white/5 border border-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs md:text-sm text-gray-200 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
+              <span className="text-lg">❔</span>
+              <span className="whitespace-nowrap">按 {controlToggleShortcut} 显示控制面板</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 结果弹窗 / Result Modal */}
@@ -359,7 +585,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         <div className="absolute top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
           <div className="bg-yellow-500/20 border border-yellow-500/50 text-yellow-200 px-6 py-2 rounded-full backdrop-blur-md text-sm font-medium shadow-[0_0_15px_rgba(234,179,8,0.3)] animate-pulse flex items-center gap-2">
             <span className="text-lg">⚠️</span>
-            {config.text.msgDemoData}
+            {demoWarning ? `${config.text.msgDemoData} · ${demoWarning}` : config.text.msgDemoData}
           </div>
         </div>
       )}
