@@ -1,8 +1,7 @@
 import { PlanetStar, type User } from "@lucky-boy/planet-star";
 import { PLANET_STAR_DEFAULT_CONFIG } from "./config/planetStarDefaultConfig";
 
-const REMOTE_USERS_URL =
-  "https://mdn.alipayobjects.com/chain_myent/afts/file/mFVkRZySEOcAAAAAdpAAAAgAevN2AABr?t=FEpAvUyx_4Mo_b8qvvucmbjfwxXTq8T-3-_nBHcqt88DAAAAZAAAdvNpOXyX";
+const REMOTE_USERS_URL = "";
 const FALLBACK_AVATAR_URL = "https://gw.alipayobjects.com/mdn/rms_47f090/afts/img/A*ti0gQIRkBd0AAAAAAAAAAAAAARQnAQ";
 const REMOTE_CONFIG_URL = "/planet-star-config.json";
 

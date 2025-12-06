@@ -22,7 +22,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="bg-[#111827] border border-gray-700 rounded-xl max-w-xl w-full mx-4 flex flex-col max-h-[90vh]">
+      <div className="bg-planet-panel border border-gray-700 rounded-xl max-w-xl w-full mx-4 flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between p-6 border-b border-gray-700">
           <h2 className="text-2xl font-bold text-white">⚙ 设置</h2>
           <div className="flex bg-gray-800 rounded-lg p-1">
@@ -55,7 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   type="checkbox"
                   checked={config.autoStartNextRound}
                   onChange={(e) => updateConfig({ autoStartNextRound: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
+                  className="h-5 w-5 accent-planet-primary"
                 />
               </div>
 
@@ -65,7 +65,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   type="checkbox"
                   checked={config.showTools}
                   onChange={(e) => updateConfig({ showTools: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
+                  className="h-5 w-5 accent-planet-primary"
                 />
               </div>
 
@@ -75,7 +75,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   type="checkbox"
                   checked={config.showHelper}
                   onChange={(e) => updateConfig({ showHelper: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
+                  className="h-5 w-5 accent-planet-primary"
                 />
               </div>
 
@@ -85,7 +85,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   type="checkbox"
                   checked={config.showResultAutoButton}
                   onChange={(e) => updateConfig({ showResultAutoButton: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
+                  className="h-5 w-5 accent-planet-primary"
                 />
               </div>
 
@@ -95,7 +95,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   type="checkbox"
                   checked={config.showResultNextButton}
                   onChange={(e) => updateConfig({ showResultNextButton: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
+                  className="h-5 w-5 accent-planet-primary"
                 />
               </div>
 
@@ -110,7 +110,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                     updateConfig({ remoteUsersUrl: val });
                   }}
                   placeholder="https://example.com/users.json"
-                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 ${
+                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary ${
                     config.remoteUsersUrl && !/^https?:\/\/.+/.test(config.remoteUsersUrl)
                       ? "border-red-500"
                       : "border-gray-700"
@@ -134,7 +134,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                     updateConfig({ bgmUrl: val });
                   }}
                   placeholder="https://example.com/music.mp3"
-                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 ${
+                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary ${
                     config.bgmUrl && !/^https?:\/\/.+/.test(config.bgmUrl) ? "border-red-500" : "border-gray-700"
                   }`}
                 />
@@ -155,7 +155,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                     updateConfig({ atmosphereUrl: val });
                   }}
                   placeholder="https://example.com/image.png"
-                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 ${
+                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary ${
                     config.atmosphereUrl && !/^https?:\/\/.+/.test(config.atmosphereUrl)
                       ? "border-red-500"
                       : "border-gray-700"
@@ -173,7 +173,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   type="checkbox"
                   checked={config.loopBgm}
                   onChange={(e) => updateConfig({ loopBgm: e.target.checked })}
-                  className="h-5 w-5 accent-cyan-500"
+                  className="h-5 w-5 accent-planet-primary"
                 />
               </div>
 
@@ -281,7 +281,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
           ) : (
             <div className="space-y-6">
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider border-b border-gray-700 pb-2">
+                <h3 className="text-sm font-bold text-planet-primary uppercase tracking-wider border-b border-gray-700 pb-2">
                   顶部信息栏
                 </h3>
                 <TextInput label="主标题" value={config.text.title} onChange={(v) => handleTextChange("title", v)} />
@@ -325,7 +325,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider border-b border-gray-700 pb-2">
+                <h3 className="text-sm font-bold text-planet-primary uppercase tracking-wider border-b border-gray-700 pb-2">
                   底部控制栏
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
@@ -358,7 +358,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider border-b border-gray-700 pb-2">
+                <h3 className="text-sm font-bold text-planet-primary uppercase tracking-wider border-b border-gray-700 pb-2">
                   结果弹窗
                 </h3>
                 <TextInput
@@ -401,7 +401,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider border-b border-gray-700 pb-2">
+                <h3 className="text-sm font-bold text-planet-primary uppercase tracking-wider border-b border-gray-700 pb-2">
                   其他提示
                 </h3>
                 <TextInput
@@ -451,7 +451,7 @@ function SettingSlider({
   return (
     <div>
       <label className="block text-sm text-gray-400 mb-1">
-        {label} (<span className="text-cyan-400">{value.toFixed(step < 1 ? 2 : 0)}</span>
+        {label} (<span className="text-planet-primary">{value.toFixed(step < 1 ? 2 : 0)}</span>
         {suffix})
       </label>
       <input
@@ -461,7 +461,7 @@ function SettingSlider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+        className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-planet-primary"
       />
     </div>
   );
@@ -475,7 +475,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 transition"
+        className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary transition"
       />
     </div>
   );

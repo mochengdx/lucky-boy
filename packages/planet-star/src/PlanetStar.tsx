@@ -519,7 +519,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   }));
 
   return (
-    <div className="relative w-full h-screen bg-[#000008] overflow-hidden font-sans text-white">
+    <div className="relative w-full h-screen bg-planet-bg overflow-hidden font-sans text-white">
       {/* 3D 容器 / 3D Container */}
       <div ref={containerRef} className="absolute inset-0 z-0" />
 

@@ -4,10 +4,12 @@ import * as THREE from "three";
 import { usePlanetStarStore } from "./usePlanetStarStore";
 
 const CARD_THEME_COLORS = [
-  { border: "#42C2FF", background: "#254E70" },
-  { border: "#B762FE", background: "#6A3B9E" },
-  { border: "#C1FF72", background: "#709E3B" },
-  { border: "#FF85E1", background: "#A14E87" }
+  { border: "#177CB0", background: "#0F2F40" }, // 天青 (Azure)
+  { border: "#8D4BBB", background: "#2E1A3E" }, // 紫檀 (Purple Sandalwood)
+  { border: "#F05654", background: "#4A1A1A" }, // 银红 (Silver Red)
+  { border: "#66CCFF", background: "#1A3A4A" }, // 蔚蓝 (Cerulean)
+  { border: "#C77EB5", background: "#3A2A3A" }, // 葛巾紫 (Gejin Purple)
+  { border: "#F1939C", background: "#4A2A2A" } // 桃夭 (Peach Blossom)
 ];
 
 export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -66,7 +68,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // 创建场景对象 / Create Scene object
     const scene = new THREE.Scene();
     // 添加雾效，增强深度感 / Add fog for depth perception
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.0008);
+    scene.fog = new THREE.FogExp2(0x050510, 0.0008);
     sceneRef.current = scene;
 
     // 创建透视相机 / Create Perspective Camera
@@ -91,7 +93,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // 添加环境光 / Add Ambient Light
     scene.add(new THREE.AmbientLight(0xffffff, 0.6));
     // 添加点光源 / Add Point Light
-    const pl = new THREE.PointLight(0x1dd1a1, 1, 2000);
+    const pl = new THREE.PointLight(0x177cb0, 1, 2000);
     pl.position.set(500, 500, 500);
     scene.add(pl);
 
@@ -107,13 +109,13 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     planetGroup.add(
       new THREE.Mesh(
         coreGeo,
-        new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.05, side: THREE.BackSide })
+        new THREE.MeshBasicMaterial({ color: 0x1a202c, transparent: true, opacity: 0.05, side: THREE.BackSide })
       )
     );
     planetGroup.add(
       new THREE.Mesh(
         coreGeo,
-        new THREE.MeshBasicMaterial({ color: 0x4834d4, wireframe: true, transparent: true, opacity: 0.2 })
+        new THREE.MeshBasicMaterial({ color: 0x177cb0, wireframe: true, transparent: true, opacity: 0.2 })
       )
     );
 
@@ -342,11 +344,16 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       colors = [],
       sizes = [],
       vels = [];
-    const theme = [new THREE.Color(0xff6b6b), new THREE.Color(0x1dd1a1), new THREE.Color(0xffd700)];
+    const theme = [
+      new THREE.Color("#177CB0"), // 天青
+      new THREE.Color("#F05654"), // 银红
+      new THREE.Color("#66CCFF"), // 蔚蓝
+      new THREE.Color("#F1939C") // 桃夭
+    ];
 
     for (let i = 0; i < count; i++) {
       pos.push((Math.random() - 0.5) * 4000, (Math.random() - 0.5) * 4000, (Math.random() - 0.5) * 1000);
-      const c = theme[Math.floor(Math.random() * 3)];
+      const c = theme[Math.floor(Math.random() * theme.length)];
       colors.push(c.r, c.g, c.b);
       sizes.push(Math.random() * 8 + 4);
       vels.push((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5, 0);

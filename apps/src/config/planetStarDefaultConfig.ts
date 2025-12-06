@@ -45,8 +45,7 @@ export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
   showHelper: true,
   bgmUrl: "https://mdn.alipayobjects.com/chain_myent/afts/file/XUs7Qbee2A0AAAAAgHAAAAgAevN2AQBr",
   loopBgm: true,
-  remoteUsersUrl:
-    "https://mdn.alipayobjects.com/chain_myent/afts/file/mFVkRZySEOcAAAAAdpAAAAgAevN2AABr?t=FEpAvUyx_4Mo_b8qvvucmbjfwxXTq8T-3-_nBHcqt88DAAAAZAAAdvNpOXyX",
+  remoteUsersUrl: "",
   showResultAutoButton: true,
   showResultNextButton: true
 };

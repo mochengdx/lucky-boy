@@ -8,8 +8,8 @@ export const TopInfo: React.FC = () => {
 
   return (
     <div className="flex justify-between items-start pointer-events-auto w-full gap-3 md:gap-6">
-      <div className="bg-[#111827] rounded-xl p-3 md:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.5)] text-white border border-white/10 backdrop-blur-md flex-1 min-w-0 max-w-fit">
-        <h1 className="text-xl md:text-3xl font-black mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#1dd1a1] via-[#a685e6] to-[#ff6b6b] tracking-wide truncate">
+      <div className="bg-planet-panel rounded-xl p-3 md:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.5)] text-white border border-white/10 backdrop-blur-md flex-1 min-w-0 max-w-fit">
+        <h1 className="text-xl md:text-3xl font-black mb-1 bg-clip-text text-transparent bg-gradient-to-r from-planet-primary via-planet-secondary to-planet-accent tracking-wide truncate">
           {text.title}
         </h1>
         <div className="mt-2 flex items-center gap-2">

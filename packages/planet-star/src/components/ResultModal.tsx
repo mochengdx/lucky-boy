@@ -16,9 +16,9 @@ export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="relative bg-[#1a1a2e] rounded-2xl p-1 shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-w-sm w-full mx-4 overflow-hidden">
+      <div className="relative bg-planet-card rounded-2xl p-1 shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-w-sm w-full mx-4 overflow-hidden">
         {/* Rotating Border Effect */}
-        <div className="absolute inset-[-50%] bg-[conic-gradient(transparent,var(--tw-gradient-stops))] from-[#ff7eb3] via-[#42c2ff] to-[#9d7be8] animate-[spin_4s_linear_infinite] opacity-50 pointer-events-none"></div>
+        <div className="absolute inset-[-50%] bg-[conic-gradient(transparent,var(--tw-gradient-stops))] from-planet-pink via-planet-blue to-planet-purple animate-[spin_4s_linear_infinite] opacity-50 pointer-events-none"></div>
 
         <div className="relative bg-black/80 backdrop-blur-sm rounded-xl p-8 flex flex-col items-center text-center h-full w-full">
           <button
@@ -31,13 +31,13 @@ export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount,
           <div className="px-3 py-1 bg-yellow-600/20 text-yellow-300 text-xs font-semibold rounded-full mb-4">
             {text.modalTag}
           </div>
-          <h2 className="text-3xl font-extrabold mb-1 bg-clip-text text-transparent bg-gradient-to-br from-[#42c2ff] to-[#ff7eb3]">
+          <h2 className="text-3xl font-extrabold mb-1 bg-clip-text text-transparent bg-gradient-to-br from-planet-blue to-planet-pink">
             {text.modalTitle}
           </h2>
           <p className="text-xs text-gray-400 tracking-widest uppercase mb-6">{text.modalSubTitle}</p>
 
           <div className="relative w-28 h-28 mb-6">
-            <div className="absolute inset-[-5px] rounded-full bg-gradient-to-tr from-[#ff7eb3] to-[#42c2ff] animate-pulse blur-sm"></div>
+            <div className="absolute inset-[-5px] rounded-full bg-gradient-to-tr from-planet-pink to-planet-blue animate-pulse blur-sm"></div>
             <img
               src={winner.avatarUrl}
               alt="Avatar"
