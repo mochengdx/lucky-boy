@@ -47,5 +47,7 @@ export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
   loopBgm: true,
   remoteUsersUrl: "",
   showResultAutoButton: true,
-  showResultNextButton: true
+  showResultNextButton: true,
+  allowInteraction: true,
+  atmosphereUrl: ""
 };

@@ -80,6 +80,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
               </div>
 
               <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
+                <label className="text-sm font-medium text-gray-300">允许手动交互 (旋转星球)</label>
+                <input
+                  type="checkbox"
+                  checked={config.allowInteraction}
+                  onChange={(e) => updateConfig({ allowInteraction: e.target.checked })}
+                  className="h-5 w-5 accent-planet-primary"
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
                 <label className="text-sm font-medium text-gray-300">结果弹窗显示“自动开始”按钮</label>
                 <input
                   type="checkbox"

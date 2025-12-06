@@ -50,7 +50,8 @@ export const FALLBACK_PLANET_STAR_CONFIG: PlanetStarConfig = {
   atmosphereUrl: "",
   remoteUsersUrl: "",
   showResultAutoButton: true,
-  showResultNextButton: true
+  showResultNextButton: true,
+  allowInteraction: true
 };
 
 const cloneConfig = (config: PlanetStarConfig): PlanetStarConfig => ({

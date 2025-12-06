@@ -100,7 +100,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // Interaction Handlers
     const onPointerDown = (e: MouseEvent | TouchEvent) => {
       const store = usePlanetStarStore.getState();
-      if (store.state !== "IDLE") return;
+      if (store.state !== "IDLE" || !store.config.allowInteraction) return;
 
       isDraggingRef.current = true;
       lastInteractionTimeRef.current = Date.now();
@@ -226,7 +226,10 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
             planetGroupRef.current.rotation.y -= currentSpinSpeed;
           } else if (currentState === "IDLE") {
             const now = Date.now();
-            if (!isDraggingRef.current && now - lastInteractionTimeRef.current > 3000) {
+            const shouldRotate =
+              !currentConfig.allowInteraction ||
+              (!isDraggingRef.current && now - lastInteractionTimeRef.current > 3000);
+            if (shouldRotate) {
               planetGroupRef.current.rotation.y -= currentSpinSpeed;
             }
           }

@@ -71,6 +71,7 @@ export interface PlanetStarConfig {
   remoteUsersUrl: string; // Remote users data URL / 远端用户数据地址
   showResultAutoButton: boolean; // Whether to show auto-start button in result modal
   showResultNextButton: boolean; // Whether to show next button in result modal
+  allowInteraction: boolean; // Whether to allow manual interaction / 是否允许手动交互
 }
 
 export interface PlanetStarStoreState {
