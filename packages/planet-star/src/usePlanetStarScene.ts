@@ -6,13 +6,21 @@ import { usePlanetStarStore } from "./usePlanetStarStore";
 // { border: "#B762FE", background: "#6A3B9E" },
 // { border: "#C1FF72", background: "#709E3B" },
 // { border: "#FF85E1", background: "#A14E87" }
+// const CARD_THEME_COLORS = [
+//   { border: "#177CB0", background: "#0F2F40" }, // 天青 (Azure)
+//   { border: "#8D4BBB", background: "#2E1A3E" }, // 紫檀 (Purple Sandalwood)
+//   { border: "#F05654", background: "#4A1A1A" }, // 银红 (Silver Red)
+//   { border: "#66CCFF", background: "#1A3A4A" }, // 蔚蓝 (Cerulean)
+//   { border: "#C77EB5", background: "#3A2A3A" }, // 葛巾紫 (Gejin Purple)
+//   { border: "#F1939C", background: "#4A2A2A" } // 桃夭 (Peach Blossom)
+// ];
 const CARD_THEME_COLORS = [
-  { border: "#177CB0", background: "#0F2F40" }, // 天青 (Azure)
-  { border: "#8D4BBB", background: "#2E1A3E" }, // 紫檀 (Purple Sandalwood)
-  { border: "#F05654", background: "#4A1A1A" }, // 银红 (Silver Red)
-  { border: "#66CCFF", background: "#1A3A4A" }, // 蔚蓝 (Cerulean)
-  { border: "#C77EB5", background: "#3A2A3A" }, // 葛巾紫 (Gejin Purple)
-  { border: "#F1939C", background: "#4A2A2A" } // 桃夭 (Peach Blossom)
+  { border: "#DE2910", background: "#450D08" }, // 中国红 (Chinese Red)
+  { border: "#104E8B", background: "#051020" }, // 深蓝色 (Deep Blue)
+  { border: "#FFC125", background: "#4B3600" }, // 金色 (Gold)
+  { border: "#5C5C5C", background: "#111111" }, // 黑色 (Black)
+  { border: "#D1D1D1", background: "#333333" }, // 灰色 (Grey)
+  { border: "#C0C0C0", background: "#222222" }  // 银色 (Silver)
 ];
 
 export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -424,10 +432,10 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       sizes = [],
       vels = [];
     const theme = [
-      new THREE.Color("#177CB0"), // 天青
-      new THREE.Color("#F05654"), // 银红
-      new THREE.Color("#66CCFF"), // 蔚蓝
-      new THREE.Color("#F1939C") // 桃夭
+      new THREE.Color("#DE2910"), // 中国红
+      new THREE.Color("#104E8B"), // 深蓝色
+      new THREE.Color("#FFC125"), // 金色
+      new THREE.Color("#C0C0C0")  // 银色
     ];
 
     for (let i = 0; i < count; i++) {
