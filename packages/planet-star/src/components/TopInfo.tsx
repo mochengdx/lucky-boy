@@ -2,12 +2,9 @@ import React from "react";
 import { usePlanetStarStore } from "../usePlanetStarStore";
 import { BgmPlayer } from "./BgmPlayer";
 
-const AMBIENT_IMAGE_URL =
-  "https://mdn.alipayobjects.com/chain_myent/afts/img/RQeuT7PTtzMAAAAASSAAAAgAevN2AQBr/original";
-
 export const TopInfo: React.FC = () => {
   const { state, config } = usePlanetStarStore();
-  const { text } = config;
+  const { text, atmosphereUrl } = config;
 
   return (
     <div className="flex justify-between items-start pointer-events-auto w-full gap-3 md:gap-6">
@@ -44,12 +41,14 @@ export const TopInfo: React.FC = () => {
         <div className="pt-1 md:pt-0 order-2 md:order-1">
           <BgmPlayer />
         </div>
-        <img
-          src={AMBIENT_IMAGE_URL}
-          alt="氛围装饰"
-          loading="lazy"
-          className="w-20 md:w-28 lg:w-32 object-contain pointer-events-none select-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)] order-1 md:order-2"
-        />
+        {atmosphereUrl && (
+          <img
+            src={atmosphereUrl}
+            alt="氛围装饰"
+            loading="lazy"
+            className="w-20 md:w-28 lg:w-32 object-contain pointer-events-none select-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)] order-1 md:order-2"
+          />
+        )}
       </div>
     </div>
   );

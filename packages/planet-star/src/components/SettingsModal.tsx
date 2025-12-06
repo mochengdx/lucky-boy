@@ -144,6 +144,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <p className="text-xs text-gray-500">支持 mp3, wav, ogg 等格式的网络地址</p>
               </div>
 
+              {/* Atmosphere Image URL Input */}
+              <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
+                <label className="text-sm font-medium text-gray-300">氛围图链接</label>
+                <input
+                  type="text"
+                  value={config.atmosphereUrl || ""}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    updateConfig({ atmosphereUrl: val });
+                  }}
+                  placeholder="https://example.com/image.png"
+                  className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 ${
+                    config.atmosphereUrl && !/^https?:\/\/.+/.test(config.atmosphereUrl)
+                      ? "border-red-500"
+                      : "border-gray-700"
+                  }`}
+                />
+                {config.atmosphereUrl && !/^https?:\/\/.+/.test(config.atmosphereUrl) && (
+                  <p className="text-xs text-red-400">请输入有效的网络地址 (http/https)</p>
+                )}
+                <p className="text-xs text-gray-500">支持 png, jpg, gif 等格式的网络地址</p>
+              </div>
+
               <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
                 <label className="text-sm font-medium text-gray-300">背景音乐循环播放</label>
                 <input

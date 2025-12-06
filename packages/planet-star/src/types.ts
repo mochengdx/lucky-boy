@@ -67,6 +67,7 @@ export interface PlanetStarConfig {
   showHelper: boolean; // Whether to show helper hints / 是否显示快捷提示
   bgmUrl: string; // Background music URL / 背景音乐地址
   loopBgm: boolean; // Whether to loop background music / 背景音乐是否循环
+  atmosphereUrl: string; // Atmosphere image URL / 氛围图地址
   remoteUsersUrl: string; // Remote users data URL / 远端用户数据地址
   showResultAutoButton: boolean; // Whether to show auto-start button in result modal
   showResultNextButton: boolean; // Whether to show next button in result modal
