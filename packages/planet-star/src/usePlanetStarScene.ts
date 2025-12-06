@@ -2,7 +2,10 @@ import * as TWEEN from "@tweenjs/tween.js";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlanetStarStore } from "./usePlanetStarStore";
-
+// { border: "#42C2FF", background: "#254E70" },
+// { border: "#B762FE", background: "#6A3B9E" },
+// { border: "#C1FF72", background: "#709E3B" },
+// { border: "#FF85E1", background: "#A14E87" }
 const CARD_THEME_COLORS = [
   { border: "#177CB0", background: "#0F2F40" }, // 天青 (Azure)
   { border: "#8D4BBB", background: "#2E1A3E" }, // 紫檀 (Purple Sandalwood)
@@ -23,6 +26,11 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
   const swapIntervalRef = useRef<number | null>(null);
   const highlightedCardRef = useRef<THREE.Mesh | null>(null);
   const highlightTweensRef = useRef<any[]>([]);
+
+  // Interaction Refs
+  const isDraggingRef = useRef(false);
+  const previousMousePositionRef = useRef({ x: 0, y: 0 });
+  const lastInteractionTimeRef = useRef(0);
 
   // Store
   const {
@@ -88,6 +96,57 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     renderer.setPixelRatio(window.devicePixelRatio);
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
+
+    // Interaction Handlers
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const store = usePlanetStarStore.getState();
+      if (store.state !== "IDLE") return;
+
+      isDraggingRef.current = true;
+      lastInteractionTimeRef.current = Date.now();
+
+      const clientX = "touches" in e ? (e as TouchEvent).touches[0].clientX : (e as MouseEvent).clientX;
+      const clientY = "touches" in e ? (e as TouchEvent).touches[0].clientY : (e as MouseEvent).clientY;
+
+      previousMousePositionRef.current = { x: clientX, y: clientY };
+    };
+
+    const onPointerMove = (e: MouseEvent | TouchEvent) => {
+      if (!isDraggingRef.current || !planetGroupRef.current) return;
+
+      const store = usePlanetStarStore.getState();
+      if (store.state !== "IDLE") return;
+
+      lastInteractionTimeRef.current = Date.now();
+
+      const clientX = "touches" in e ? (e as TouchEvent).touches[0].clientX : (e as MouseEvent).clientX;
+      const clientY = "touches" in e ? (e as TouchEvent).touches[0].clientY : (e as MouseEvent).clientY;
+
+      const deltaX = clientX - previousMousePositionRef.current.x;
+      const deltaY = clientY - previousMousePositionRef.current.y;
+
+      // Rotate planet
+      planetGroupRef.current.rotation.y += deltaX * 0.005;
+      planetGroupRef.current.rotation.x += deltaY * 0.005;
+
+      previousMousePositionRef.current = { x: clientX, y: clientY };
+    };
+
+    const onPointerUp = () => {
+      isDraggingRef.current = false;
+      lastInteractionTimeRef.current = Date.now();
+    };
+
+    // Add listeners
+    const domElement = renderer.domElement;
+    domElement.addEventListener("mousedown", onPointerDown);
+    domElement.addEventListener("mousemove", onPointerMove);
+    domElement.addEventListener("mouseup", onPointerUp);
+    domElement.addEventListener("mouseleave", onPointerUp);
+
+    domElement.addEventListener("touchstart", onPointerDown);
+    domElement.addEventListener("touchmove", onPointerMove);
+    domElement.addEventListener("touchend", onPointerUp);
 
     // Lights
     // 添加环境光 / Add Ambient Light
@@ -163,7 +222,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
         // 旋转星球组 / Rotate Planet Group
         if (currentState !== "RESULT" && planetGroupRef.current) {
-          planetGroupRef.current.rotation.y -= currentSpinSpeed;
+          if (currentState === "SPINNING") {
+            planetGroupRef.current.rotation.y -= currentSpinSpeed;
+          } else if (currentState === "IDLE") {
+            const now = Date.now();
+            if (!isDraggingRef.current && now - lastInteractionTimeRef.current > 3000) {
+              planetGroupRef.current.rotation.y -= currentSpinSpeed;
+            }
+          }
         }
 
         // Particle Animation
@@ -194,6 +260,16 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
     return () => {
       window.removeEventListener("resize", onResize);
+
+      domElement.removeEventListener("mousedown", onPointerDown);
+      domElement.removeEventListener("mousemove", onPointerMove);
+      domElement.removeEventListener("mouseup", onPointerUp);
+      domElement.removeEventListener("mouseleave", onPointerUp);
+
+      domElement.removeEventListener("touchstart", onPointerDown);
+      domElement.removeEventListener("touchmove", onPointerMove);
+      domElement.removeEventListener("touchend", onPointerUp);
+
       if (animRef.current) cancelAnimationFrame(animRef.current);
       if (containerRef.current && renderer.domElement) {
         containerRef.current.removeChild(renderer.domElement);
