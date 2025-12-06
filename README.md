@@ -24,12 +24,12 @@ A specialized 3D lottery component featuring a rotating planet of user cards.
 pnpm install
 ```
 
-### Running Examples
+### Running Apps
 
-To run the example project:
+To run the example/demo app (now under `apps`), use:
 
 ```bash
-pnpm dev:examples
+pnpm dev:apps
 ```
 
 ### Building
