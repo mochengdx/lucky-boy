@@ -51,7 +51,9 @@ export const FALLBACK_PLANET_STAR_CONFIG: PlanetStarConfig = {
   remoteUsersUrl: "",
   showResultAutoButton: true,
   showResultNextButton: true,
-  allowInteraction: true
+  allowInteraction: true,
+  backgroundImageUrl: "",
+  backgroundColor: "#050510"
 };
 
 const cloneConfig = (config: PlanetStarConfig): PlanetStarConfig => ({

@@ -131,10 +131,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   } = props;
   const configOverridesKey = useMemo(() => JSON.stringify(configOverrides), [configOverrides]);
   const overridesForMerge = useMemo(() => configOverrides as Partial<PlanetStarConfig>, [configOverridesKey]);
-  const baseConfig = useMemo(
-    () => composeConfig(FALLBACK_PLANET_STAR_CONFIG, [customDefaultConfig]),
-    [customDefaultConfig]
-  );
+  
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
     usePlanetStarStore();
@@ -188,7 +185,8 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
       }
     }
 
-    setConfig(composeConfig(baseConfig, [savedConfig, overridesForMerge]));
+    // Priority: Fallback < Saved (Local) < Default (Attribute) < Overrides (Attribute)
+    setConfig(composeConfig(FALLBACK_PLANET_STAR_CONFIG, [savedConfig, customDefaultConfig, overridesForMerge]));
 
     if (!configUrl) {
       return;
@@ -211,7 +209,15 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         if (cancelled) return;
 
         const remoteConfig = payload as Partial<PlanetStarConfig>;
-        setConfig(composeConfig(baseConfig, [savedConfig, remoteConfig, overridesForMerge]));
+        // Priority: Fallback < Remote < Saved < Default < Overrides
+        setConfig(
+          composeConfig(FALLBACK_PLANET_STAR_CONFIG, [
+            remoteConfig,
+            savedConfig,
+            customDefaultConfig,
+            overridesForMerge
+          ])
+        );
       } catch (error) {
         console.warn("Failed to load remote config", error);
       }
@@ -222,7 +228,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     return () => {
       cancelled = true;
     };
-  }, [baseConfig, configUrl, overridesForMerge, setConfig]);
+  }, [configUrl, customDefaultConfig, overridesForMerge, setConfig]);
 
   // Load user data either from props or via configured remote URL.
   // 根据传入的用户数据或配置的远端地址加载抽奖名单。
@@ -519,7 +525,14 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   }));
 
   return (
-    <div className="relative w-full h-screen bg-planet-bg overflow-hidden font-sans text-white">
+    <div
+      className="relative w-full h-screen overflow-hidden font-sans text-white bg-cover bg-center bg-no-repeat"
+      data-item={123}
+      style={{
+        backgroundColor: config.backgroundColor || "#050510",
+        backgroundImage: config.backgroundImageUrl ? `url(${config.backgroundImageUrl})` : undefined
+      }}
+    >
       {/* 3D 容器 / 3D Container */}
       <div ref={containerRef} className="absolute inset-0 z-0" />
 

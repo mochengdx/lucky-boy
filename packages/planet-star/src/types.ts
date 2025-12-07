@@ -72,6 +72,8 @@ export interface PlanetStarConfig {
   showResultAutoButton: boolean; // Whether to show auto-start button in result modal
   showResultNextButton: boolean; // Whether to show next button in result modal
   allowInteraction: boolean; // Whether to allow manual interaction / 是否允许手动交互
+  backgroundImageUrl?: string; // Background image URL / 背景图片地址
+  backgroundColor?: string; // Background color / 背景颜色
 }
 
 export interface PlanetStarStoreState {

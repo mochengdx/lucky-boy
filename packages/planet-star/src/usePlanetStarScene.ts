@@ -92,7 +92,8 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // 创建场景对象 / Create Scene object
     const scene = new THREE.Scene();
     // 添加雾效，增强深度感 / Add fog for depth perception
-    scene.fog = new THREE.FogExp2(0x050510, 0.0008);
+    const fogColor = config.backgroundColor || 0x050510;
+    scene.fog = new THREE.FogExp2(fogColor, 0.0008);
     sceneRef.current = scene;
 
     // 创建透视相机 / Create Perspective Camera
@@ -296,6 +297,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       renderer.dispose();
     };
   }, [config.showTools]); // Run when showTools changes
+
+  // Update fog color when background color changes
+  useEffect(() => {
+    if (sceneRef.current && sceneRef.current.fog && config.backgroundColor) {
+      // @ts-ignore
+      sceneRef.current.fog.color.set(config.backgroundColor);
+    }
+  }, [config.backgroundColor]);
 
   // 2. 监听配置变化：重建粒子 / Watch Config: Rebuild Particles
   useEffect(() => {

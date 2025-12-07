@@ -49,5 +49,7 @@ export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
   showResultAutoButton: true,
   showResultNextButton: true,
   allowInteraction: true,
-  atmosphereUrl: ""
+  atmosphereUrl: "",
+  backgroundImageUrl: "",
+  backgroundColor: "#fff"
 };

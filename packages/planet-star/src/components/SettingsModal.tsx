@@ -177,6 +177,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <p className="text-xs text-gray-500">支持 png, jpg, gif 等格式的网络地址</p>
               </div>
 
+              {/* Background Settings */}
+              <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
+                <label className="text-sm font-medium text-gray-300">背景图片链接</label>
+                <input
+                  type="text"
+                  value={config.backgroundImageUrl || ""}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    updateConfig({ backgroundImageUrl: val });
+                  }}
+                  placeholder="https://example.com/bg.jpg"
+                  className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary"
+                />
+                <p className="text-xs text-gray-500">设置背景图片，将覆盖背景颜色</p>
+              </div>
+
+              <div className="space-y-2 mt-2 p-3 bg-gray-800 rounded-lg">
+                <label className="text-sm font-medium text-gray-300">背景颜色</label>
+                <div className="flex gap-2">
+                  <input
+                    type="color"
+                    value={config.backgroundColor || "#050510"}
+                    onChange={(e) => updateConfig({ backgroundColor: e.target.value })}
+                    className="h-9 w-16 bg-transparent border border-gray-700 rounded cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={config.backgroundColor || "#050510"}
+                    onChange={(e) => updateConfig({ backgroundColor: e.target.value })}
+                    className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary"
+                  />
+                </div>
+              </div>
+
               <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg mt-2">
                 <label className="text-sm font-medium text-gray-300">背景音乐循环播放</label>
                 <input
