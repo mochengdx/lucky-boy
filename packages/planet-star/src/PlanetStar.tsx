@@ -131,7 +131,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   } = props;
   const configOverridesKey = useMemo(() => JSON.stringify(configOverrides), [configOverrides]);
   const overridesForMerge = useMemo(() => configOverrides as Partial<PlanetStarConfig>, [configOverridesKey]);
-  
+
   const containerRef = useRef<HTMLDivElement>(null);
   const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
     usePlanetStarStore();

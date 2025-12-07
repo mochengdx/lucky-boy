@@ -2,8 +2,8 @@ import type { PlanetStarConfig } from "@lucky-boy/planet-star";
 
 export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
   text: {
-    title: "鲸探四周年",
-    subTitle: "创作者展示 | 参与人数:",
+    title: "2026年会",
+    subTitle: "",
     statusIdle: "就绪 (IDLE)",
     statusCountdown: "启动中...",
     statusSpinning: "展示进行中...",
@@ -16,9 +16,9 @@ export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
     btnResume: "继续",
     btnStop: "停止并聚焦",
     modalTag: "周年感谢",
-    modalTitle: "鲸探创作者",
+    modalTitle: "2026年会",
     modalSubTitle: "感谢有你",
-    modalMessage: "感谢您为平台带来的独特价值",
+    modalMessage: "感谢您为公司带来的独特价值",
     btnAutoStart: "自动开始",
     btnWait: "等待操作",
     btnNext: "下一轮",
@@ -51,5 +51,5 @@ export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
   allowInteraction: true,
   atmosphereUrl: "",
   backgroundImageUrl: "",
-  backgroundColor: "#fff"
+  backgroundColor: "#050510"
 };
