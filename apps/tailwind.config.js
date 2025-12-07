@@ -5,6 +5,7 @@ module.exports = {
     "./src/**/*.{ts,tsx,js,jsx}",
     "../packages/lottery-mars/src/**/*.{ts,tsx,js,jsx}",
     "../packages/lottery-helix/src/**/*.{ts,tsx,js,jsx}",
+    "../packages/lottery-grid/src/**/*.{ts,tsx,js,jsx}",
     "../packages/lottery/src/**/*.{ts,tsx,js,jsx}"
   ],
   theme: {

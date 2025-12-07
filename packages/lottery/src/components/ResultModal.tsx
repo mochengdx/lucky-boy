@@ -8,6 +8,8 @@ interface ResultModalProps {
   showResultAutoButton: boolean;
   showResultNextButton: boolean;
   onClose: (autoStart: boolean) => void;
+  onAutoStart?: () => void;
+  onNext?: () => void;
 }
 
 export const ResultModal: React.FC<ResultModalProps> = ({
@@ -16,7 +18,9 @@ export const ResultModal: React.FC<ResultModalProps> = ({
   text,
   showResultAutoButton,
   showResultNextButton,
-  onClose
+  onClose,
+  onAutoStart,
+  onNext
 }) => {
   const hasActionButtons = showResultAutoButton || showResultNextButton;
   const actionGridColumns = showResultAutoButton && showResultNextButton ? "grid-cols-2" : "grid-cols-1";
@@ -71,7 +75,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
               )}
               {showResultNextButton && (
                 <button
-                  onClick={() => onClose(true)}
+                  onClick={() => (onNext ? onNext() : onClose(true))}
                   className="bg-gradient-to-r from-[#ff7eb3] to-[#1dd1a1] text-white py-3 rounded-lg text-sm font-bold hover:opacity-90 transition"
                 >
                   {text.btnNext} →

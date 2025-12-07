@@ -6,6 +6,7 @@ interface ControlBarProps {
   text: LotteryTextConfig;
   onStart: () => void;
   onPause: () => void;
+  onResume?: () => void;
   onStop: () => void;
   onResetView: () => void;
   onOpenSettings: () => void;
@@ -16,6 +17,10 @@ interface ControlBarProps {
   isRecording?: boolean;
   showBottomControls?: boolean;
   shortcutHint?: string;
+  showTools?: boolean;
+  showHelper?: boolean;
+  areControlsVisible?: boolean;
+  onToggleControls?: () => void;
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
@@ -23,6 +28,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   text,
   onStart,
   onPause,
+  onResume,
   onStop,
   onResetView,
   onOpenSettings,
@@ -32,7 +38,11 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   onStopRecord,
   isRecording,
   showBottomControls = true,
-  shortcutHint
+  shortcutHint,
+  showTools = true,
+  showHelper,
+  areControlsVisible,
+  onToggleControls
 }) => {
   return (
     <div className="flex justify-center items-end pb-4 md:pb-8 pointer-events-auto relative w-full">
@@ -74,7 +84,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
         {(state === "SPINNING" || state === "PAUSED") && (
           <>
             <button
-              onClick={onPause}
+              onClick={state === "SPINNING" ? onPause : onResume || onPause}
               className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium py-2 px-4 md:py-3 md:px-6 rounded-full flex items-center gap-2 transition-colors backdrop-blur-md text-sm md:text-base"
             >
               {state === "SPINNING" ? `⏸ ${text.btnPause}` : `▶ ${text.btnResume}`}
@@ -113,7 +123,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
       {/* Right Bottom Controls */}
       {showBottomControls && (
         <div className="absolute bottom-4 right-0 md:bottom-6 bg-white/5 backdrop-blur-xl border border-white/10 p-1.5 md:p-2 rounded-full flex gap-1 md:gap-2 pointer-events-auto scale-90 md:scale-100 origin-bottom-right">
-          {config.showTools && (
+          {showTools && (
             <>
               <button
                 onClick={onScreenshot}

@@ -52,6 +52,9 @@ export const BgmPlayer: React.FC<BgmPlayerProps> = ({ bgmUrl, loopBgm }) => {
     };
 
     const handleError = (e: Event) => {
+      // Ignore error if src is empty or not set
+      if (audioRef.current && (!audioRef.current.src || audioRef.current.src === window.location.href)) return;
+
       console.error("Audio error", e);
       setIsLoading(false);
       setError("Failed to load audio");

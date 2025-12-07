@@ -14,6 +14,7 @@
     "build:types": "pnpm -w run build:types",
     "build:lottery-mars": "pnpm --filter @lucky-boy/lottery-mars build",
     "build:lottery-helix": "pnpm --filter @lucky-boy/lottery-helix build",
+    "build:lottery-grid": "pnpm --filter @lucky-boy/lottery-grid build",
     "build:lottery": "pnpm --filter @lucky-boy/lottery build",
     "test": "pnpm -w -r test",
     "lint": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/*",

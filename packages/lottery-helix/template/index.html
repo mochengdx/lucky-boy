@@ -99,18 +99,19 @@
         z-index: 100;
         display: flex;
         justify-content: center;
-        gap: 20px;
+        gap: 15px;
+        flex-wrap: wrap;
       }
       button {
         color: rgba(127, 255, 255, 0.75);
         background: rgba(0, 0, 0, 0.5);
         outline: 1px solid rgba(127, 255, 255, 0.75);
         border: 0px;
-        padding: 12px 40px;
-        font-size: 20px;
+        padding: 10px 25px;
+        font-size: 16px;
         cursor: pointer;
         text-transform: uppercase;
-        letter-spacing: 2px;
+        letter-spacing: 1px;
         border-radius: 4px;
         transition: all 0.3s;
       }
@@ -123,11 +124,25 @@
         opacity: 0.3;
         cursor: not-allowed;
       }
+      button.active {
+        background-color: rgba(0, 255, 255, 0.3);
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+      }
+
+      .divider {
+        width: 1px;
+        background: rgba(127, 255, 255, 0.3);
+        margin: 0 10px;
+      }
     </style>
   </head>
   <body>
     <div id="container"></div>
     <div id="menu">
+      <button id="tableBtn">▦ 矩阵</button>
+      <button id="sphereBtn">● 球体</button>
+      <button id="helixBtn">🧬 螺旋</button>
+      <div class="divider"></div>
       <button id="shuffleBtn">💣 爆炸洗牌</button>
       <button id="lotteryBtn">🏆 开始抽奖</button>
       <button id="resetBtn">↺ 重置视角</button>
@@ -217,11 +232,13 @@
       const userList = [];
       let camera, scene, renderer, controls;
       const objects = [];
-      const targets = { helix: [] };
+      const targets = { table: [], sphere: [], helix: [] };
       let isAnimating = false;
+      let currentShape = "helix"; // 记录当前形状
 
       // --- 1. 生成模拟数据 ---
-      for (let i = 0; i < 160; i++) {
+      // 增加数据量以更好地展示球体效果
+      for (let i = 0; i < 180; i++) {
         userList.push({
           uid: `${1000 + i}`,
           name: `Member ${i}`,
@@ -265,6 +282,7 @@
           element.appendChild(nameDiv);
 
           const object = new CSS3DObject(element);
+          // 初始位置随机
           object.position.x = Math.random() * 4000 - 2000;
           object.position.y = Math.random() * 4000 - 2000;
           object.position.z = Math.random() * 4000 - 2000;
@@ -272,8 +290,33 @@
           objects.push(object);
         }
 
-        // --- 3. 计算 Helix (螺旋) 目标位置 ---
+        // --- 3.1 计算 Table (矩阵/表格) 坐标 ---
+        for (let i = 0; i < objects.length; i++) {
+          const object = new THREE.Object3D();
+          // 每行10个
+          object.position.x = (i % 10) * 160 - 700;
+          object.position.y = -(Math.floor(i / 10) * 200) + 1500;
+          object.position.z = 0;
+          targets.table.push(object);
+        }
+
+        // --- 3.2 计算 Sphere (球体) 坐标 ---
         const vector = new THREE.Vector3();
+        for (let i = 0, l = objects.length; i < l; i++) {
+          const phi = Math.acos(-1 + (2 * i) / l);
+          const theta = Math.sqrt(l * Math.PI) * phi;
+          const object = new THREE.Object3D();
+
+          object.position.setFromSphericalCoords(900, phi, theta);
+
+          // 让卡片朝向球心
+          vector.copy(object.position).multiplyScalar(2);
+          object.lookAt(vector);
+
+          targets.sphere.push(object);
+        }
+
+        // --- 3.3 计算 Helix (螺旋) 坐标 ---
         for (let i = 0, l = objects.length; i < l; i++) {
           const theta = i * 0.175 + Math.PI;
           const y = -(i * 8) + 600;
@@ -288,7 +331,6 @@
 
         renderer = new CSS3DRenderer();
         renderer.setSize(window.innerWidth, window.innerHeight);
-        // 关键：给 domElement 加上 ID 方便后面做模糊特效
         renderer.domElement.id = "renderCanvas";
         document.getElementById("container").appendChild(renderer.domElement);
 
@@ -298,12 +340,29 @@
         controls.maxDistance = 6000;
         controls.addEventListener("change", render);
 
+        // 初始展示螺旋
         transform(targets.helix, 2000);
+
+        // 绑定事件
+        document.getElementById("tableBtn").addEventListener("click", () => switchShape("table"));
+        document.getElementById("sphereBtn").addEventListener("click", () => switchShape("sphere"));
+        document.getElementById("helixBtn").addEventListener("click", () => switchShape("helix"));
 
         document.getElementById("shuffleBtn").addEventListener("click", explodeAndShuffle);
         document.getElementById("lotteryBtn").addEventListener("click", startLottery);
         document.getElementById("resetBtn").addEventListener("click", resetView);
+
         window.addEventListener("resize", onWindowResize);
+      }
+
+      // --- 形状切换逻辑 ---
+      function switchShape(shape) {
+        if (isAnimating) return;
+        currentShape = shape;
+        transform(targets[shape], 2000);
+
+        // 播放切换音效 (轻微的 Whoosh)
+        playWhooshSound();
       }
 
       // --- 核心特效：爆炸洗牌 (升级版) ---
@@ -312,15 +371,13 @@
         isAnimating = true;
         toggleButtons(false);
 
-        // 1. 播放 BOOM 音效
         playBoomSound();
 
-        // 2. 视觉模糊 (Motion Blur Effect)
+        // 视觉模糊
         const canvas = document.getElementById("renderCanvas");
         canvas.style.transition = "filter 0.1s ease-out";
-        canvas.style.filter = "blur(6px)"; // 瞬间模糊
+        canvas.style.filter = "blur(6px)";
 
-        // 1秒后慢慢变清晰
         setTimeout(() => {
           canvas.style.transition = "filter 1.5s ease-out";
           canvas.style.filter = "blur(0px)";
@@ -329,7 +386,7 @@
         const duration = 1000;
         TWEEN.removeAll();
 
-        // 3. 爆炸逻辑
+        // 爆炸逻辑
         for (let i = 0; i < objects.length; i++) {
           const object = objects[i];
           const targetX = Math.random() * 6000 - 3000;
@@ -350,33 +407,24 @@
             .start();
         }
 
-        // 4. 重组逻辑
+        // 重组逻辑
         setTimeout(() => {
-          // 播放 Whoosh 风声
           playWhooshSound();
 
-          // 开始重组动画
-          transform(targets.helix, 2000, () => {
-            // 这个回调会在所有 transform 完成后的大概时间点触发
-            // 但由于 transform 对每个物体时间不同，我们这里使用 setTimeout 来做“统一闪烁”
-          });
+          // 关键点：洗牌后，回归到当前选中的形状 (currentShape)
+          transform(targets[currentShape], 2000, () => {});
 
-          // 5. 颜色脉冲 (系统就绪特效)
-          // 在重组即将完成时 (2000ms 左右)
           setTimeout(() => {
             const elements = document.getElementsByClassName("element");
             for (let i = 0; i < elements.length; i++) {
-              // 移除旧类以允许重播动画
               elements[i].classList.remove("flash-border");
-              // 强制重绘 (Reflow) 以便重新触发动画
               void elements[i].offsetWidth;
-              // 添加闪烁类
               elements[i].classList.add("flash-border");
             }
 
             isAnimating = false;
             toggleButtons(true);
-          }, 2200); // 略晚于重组动画时间(2000ms)
+          }, 2200);
         }, 1500);
       }
 
@@ -418,18 +466,19 @@
 
         document.querySelectorAll(".winner").forEach((el) => el.classList.remove("winner"));
 
-        // 抽奖开始音效 (复用 Whoosh，稍微调快一点)
-        // 这里简单处理，可以自行扩展
         if (audioCtx.state === "suspended") audioCtx.resume();
 
         const spinDuration = 3000;
+        // 绕着 Y 轴旋转相机
+        // 计算当前半径
+        const radius = Math.sqrt(camera.position.x ** 2 + camera.position.z ** 2);
+        // 当前角度
         const currentTheta = Math.atan2(camera.position.x, camera.position.z);
 
         new TWEEN.Tween({ theta: currentTheta })
           .to({ theta: currentTheta + Math.PI * 5 }, spinDuration)
           .easing(TWEEN.Easing.Cubic.InOut)
           .onUpdate((obj) => {
-            const radius = Math.sqrt(camera.position.x ** 2 + camera.position.z ** 2);
             camera.position.x = radius * Math.sin(obj.theta);
             camera.position.z = radius * Math.cos(obj.theta);
             camera.lookAt(scene.position);
@@ -441,19 +490,28 @@
       }
 
       function pickWinner() {
-        playBoomSound(); // 中奖时也播放 Boom!
+        playBoomSound();
 
         const winnerIndex = Math.floor(Math.random() * objects.length);
         const winnerObj = objects[winnerIndex];
-        const winnerTarget = targets.helix[winnerIndex];
+        // 关键：中奖特写时，目标位置取自当前形态
+        const winnerTarget = targets[currentShape][winnerIndex];
 
         winnerObj.element.classList.add("winner");
 
+        // 稍微拉远一点，避免贴脸上
         const targetPos = {
-          x: winnerTarget.position.x * 1.5,
+          x: winnerTarget.position.x * 1.4,
           y: winnerTarget.position.y,
-          z: winnerTarget.position.z * 1.5
+          z: winnerTarget.position.z * 1.4
         };
+
+        // 如果是矩阵模式，y轴可能需要特别处理，但简单起见直接乘系数通常可行
+        if (currentShape === "table") {
+          targetPos.z = 800; // 矩阵是平面的，所以给一个固定的z深度
+          targetPos.x = winnerTarget.position.x;
+          targetPos.y = winnerTarget.position.y;
+        }
 
         new TWEEN.Tween(camera.position)
           .to(targetPos, 1500)
