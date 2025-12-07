@@ -130,9 +130,11 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
   const overridesForMerge = useMemo(() => configOverrides as Partial<LotteryHelixConfig>, [configOverridesKey]);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
+  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, updateConfig, allUsers } =
     useLotteryHelixStore();
-  const { stopLottery, resetView } = useLotteryHelixScene(containerRef);
+  const { stopLottery, resetView, explode } = useLotteryHelixScene(containerRef);
+
+  const [isExploding, setIsExploding] = useState(false);
 
   const fallbackDemoUsers = useMemo<User[]>(() => {
     if (demoUsers && demoUsers.length > 0) {
@@ -359,6 +361,18 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
     // Use getState() to ensure we have the latest state, especially when called immediately after setState
     if (useLotteryHelixStore.getState().state !== "IDLE") return;
 
+    const startSpinning = () => {
+      setState("SPINNING");
+    };
+
+    const triggerExplosion = (callback: () => void) => {
+      setIsExploding(true);
+      explode(() => {
+        setIsExploding(false);
+        callback();
+      });
+    };
+
     if (withCountdown) {
       setState("COUNTDOWN");
       let count = 3;
@@ -369,11 +383,11 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
         if (count <= 0) {
           clearInterval(timer);
           setCountdown(null);
-          setState("SPINNING");
+          triggerExplosion(startSpinning);
         }
       }, 1000);
     } else {
-      setState("SPINNING");
+      triggerExplosion(startSpinning);
     }
   };
 
@@ -439,12 +453,6 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
     } else {
       document.exitFullscreen();
     }
-  };
-
-  // 保存设置 / Save Settings
-  const handleSaveSettings = () => {
-    localStorage.setItem("lotteryConfig_v3", JSON.stringify(config));
-    setShowSettings(false);
   };
 
   // 截图 / Screenshot
@@ -531,7 +539,12 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
       }}
     >
       {/* 3D 容器 / 3D Container */}
-      <div ref={containerRef} className="absolute inset-0 z-0" />
+      <div
+        ref={containerRef}
+        className={`absolute inset-0 z-0 transition-all duration-500 ${
+          isExploding ? "blur-sm scale-105 brightness-150" : ""
+        }`}
+      />
 
       {/* UI 层 / UI Layer */}
       <div className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-between p-6">
@@ -555,15 +568,13 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
           onPause={handlePause}
           onResume={() => handleStart(false)}
           onStop={handleStop}
-          onReset={handleResetView}
+          onResetView={handleResetView}
           onToggleFullscreen={toggleFullScreen}
           onOpenSettings={() => setShowSettings(true)}
           onToggleControls={() => setAreControlsVisible(!areControlsVisible)}
           onScreenshot={handleScreenshot}
-          onToggleRecord={() => {
-            if (isRecording) handleStopRecord();
-            else handleStartRecord();
-          }}
+          onStartRecord={handleStartRecord}
+          onStopRecord={handleStopRecord}
           isRecording={isRecording}
           showTools={config.showTools}
           showHelper={config.showHelper}

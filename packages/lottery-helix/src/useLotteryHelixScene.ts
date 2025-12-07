@@ -2,6 +2,7 @@ import * as TWEEN from "@tweenjs/tween.js";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useLotteryHelixStore } from "./useLotteryHelixStore";
+import { AudioController } from "./utils/audio";
 
 const CARD_THEME_COLORS = [
   { background: "#DE2910", border: "#FFFFFF" }, // 中国红 (Chinese Red)
@@ -42,14 +43,37 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
     clearTextureCache
   } = useLotteryHelixStore();
 
+  // Helper to calculate dynamic layout based on card count
+  const getDynamicLayout = () => {
+    const count = Math.min(visibleUsers.length, config.cardCount);
+    // If no users, use default config
+    if (count <= 0) return { height: config.height, turns: config.turns };
+
+    const cardsPerStrand = Math.ceil(count / 2);
+    // Desired vertical spacing per card (e.g. 2.5x card height)
+    const spacing = config.cardHeight * 2.5;
+
+    // Calculate height needed
+    const neededHeight = Math.max(600, cardsPerStrand * spacing);
+
+    // Use the smaller of configured height or needed height
+    const effectiveHeight = Math.min(config.height, neededHeight);
+
+    // Scale turns proportionally
+    const effectiveTurns = Math.max(1.5, config.turns * (effectiveHeight / config.height));
+
+    return { height: effectiveHeight, turns: effectiveTurns };
+  };
+
   // Helper to calculate ideal Z distance based on screen size
   const getIdealDistance = () => {
+    const { height: effectiveHeight } = getDynamicLayout();
     const width = window.innerWidth;
     const height = window.innerHeight;
     const aspect = width / height;
 
     // For Helix, we want to see the whole height
-    const targetHeight = config.height * 1.2;
+    const targetHeight = effectiveHeight * 1.2;
     const fov = 60 * (Math.PI / 180);
     let dist = targetHeight / 2 / Math.tan(fov / 2);
 
@@ -279,6 +303,14 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
   // 4. 创建/更新卡片 / Create or Update Cards
   useEffect(() => {
     rebuildCards();
+
+    // Update camera distance when layout changes
+    if (cameraRef.current) {
+      const targetZ = getIdealDistance();
+      if (Math.abs(cameraRef.current.position.z - targetZ) > 10) {
+        new TWEEN.Tween(cameraRef.current.position).to({ z: targetZ }, 1000).easing(TWEEN.Easing.Quadratic.Out).start();
+      }
+    }
   }, [visibleUsers, config.showTools]);
 
   const rebuildCards = () => {
@@ -291,6 +323,7 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
 
     // Helix Layout
     const users = visibleUsers.slice(0, config.cardCount);
+    const { height: effectiveHeight, turns: effectiveTurns } = getDynamicLayout();
 
     users.forEach((user, i) => {
       // Helix Calculation
@@ -305,10 +338,10 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
       const progress = indexInStrand / totalInStrand;
 
       // Vertical position: from -height/2 to height/2
-      const y = (progress - 0.5) * config.height;
+      const y = (progress - 0.5) * effectiveHeight;
 
       // Angle: turns * 2PI * progress
-      let angle = progress * config.turns * Math.PI * 2;
+      let angle = progress * effectiveTurns * Math.PI * 2;
 
       // Offset second strand by PI
       if (isStrand2) {
@@ -435,11 +468,18 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
 
   // 辅助函数：创建卡片纹理 / Helper: Create Card Texture
   const createCardTexture = (user: any) => {
+    const resolutionScale = 3; // Increase resolution for sharpness (3x)
+    const baseWidth = 256;
+    const baseHeight = 140;
+
     const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 140;
+    canvas.width = baseWidth * resolutionScale;
+    canvas.height = baseHeight * resolutionScale;
     const ctx = canvas.getContext("2d");
     if (!ctx) return new THREE.Texture();
+
+    // Scale all drawing operations
+    ctx.scale(resolutionScale, resolutionScale);
 
     const theme = CARD_THEME_COLORS[Math.floor(Math.random() * CARD_THEME_COLORS.length)];
 
@@ -484,6 +524,11 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
     ctx.fillText(`ID: ${user.id.slice(0, 2)}***${user.id.slice(-4)}`, textStartX, 95);
 
     const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    if (rendererRef.current) {
+      tex.anisotropy = rendererRef.current.capabilities.getMaxAnisotropy();
+    }
+
     // Load image async
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -500,6 +545,7 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
       tex.needsUpdate = true;
     };
     img.src = user.avatarUrl;
+
     return tex;
   };
 
@@ -686,8 +732,90 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
     });
   };
 
+  const explode = (onComplete?: () => void) => {
+    if (!helixGroupRef.current) {
+      onComplete?.();
+      return;
+    }
+
+    // Audio
+    AudioController.playBoom();
+
+    // Capture current cards to avoid issues if cards are rebuilt during animation
+    const currentCards = [...cardsRef.current];
+
+    // Scatter
+    currentCards.forEach((card) => {
+      const originalPos = card.position.clone();
+      const originalRot = card.rotation.clone();
+
+      // Store original in userData if not already
+      if (!card.userData.originalPos) {
+        card.userData.originalPos = originalPos;
+        card.userData.originalRot = originalRot;
+      }
+
+      const targetPos = new THREE.Vector3(
+        (Math.random() - 0.5) * 3000,
+        (Math.random() - 0.5) * 3000,
+        (Math.random() - 0.5) * 3000
+      );
+
+      const targetRot = new THREE.Euler(
+        Math.random() * Math.PI * 2,
+        Math.random() * Math.PI * 2,
+        Math.random() * Math.PI * 2
+      );
+
+      // Outward Tween
+      new TWEEN.Tween(card.position).to(targetPos, 1000).easing(TWEEN.Easing.Exponential.Out).start();
+
+      new TWEEN.Tween(card.rotation).to({ x: targetRot.x, y: targetRot.y, z: targetRot.z }, 1000).start();
+    });
+
+    // Reassemble after delay
+    setTimeout(() => {
+      AudioController.playWhoosh();
+
+      let completedCount = 0;
+      const total = currentCards.length;
+
+      if (total === 0) {
+        onComplete?.();
+        return;
+      }
+
+      currentCards.forEach((card) => {
+        const originalPos = card.userData.originalPos;
+        const originalRot = card.userData.originalRot;
+
+        // Safety check: if originalPos is missing, skip animation
+        if (!originalPos || !originalRot) {
+          completedCount++;
+          if (completedCount === total) {
+            onComplete?.();
+          }
+          return;
+        }
+
+        new TWEEN.Tween(card.position).to(originalPos, 800).easing(TWEEN.Easing.Back.Out).start();
+
+        new TWEEN.Tween(card.rotation)
+          .to({ x: originalRot.x, y: originalRot.y, z: originalRot.z }, 800)
+          .onComplete(() => {
+            completedCount++;
+            if (completedCount === total) {
+              onComplete?.();
+            }
+          })
+          .start();
+      });
+    }, 1200);
+  };
+
   return {
     stopLottery,
-    resetView
+    resetView,
+    explode
   };
 }

@@ -1,4 +1,4 @@
-import { BaseLotteryConfig, LotteryState, User } from "@lucky-boy/lottery";
+import { BaseLotteryConfig, LotteryState, LotteryTextConfig, User } from "@lucky-boy/lottery";
 import * as THREE from "three";
 
 export type { User };
@@ -6,8 +6,8 @@ export type { User };
 // 运行状态枚举 / State Enum
 export type LotteryHelixState = LotteryState;
 
-export interface LotteryHelixTextConfig extends BaseLotteryConfig["text"] {
-  // Add any extra text fields here if needed
+export interface LotteryHelixTextConfig extends LotteryTextConfig {
+  [key: string]: any;
 }
 
 // 配置接口 / Configuration Interface
