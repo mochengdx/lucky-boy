@@ -11,8 +11,6 @@ const pages = fs.readdirSync(pagesDir).filter((name) => {
 
 const input = pages.reduce(
   (acc, page) => {
-    // const key = page === "index" ? "main" : page;
-    console.log(`Adding input for page: ${page}`, acc);
     acc[page] = resolve(pagesDir, page, "index.html");
     return acc;
   },
