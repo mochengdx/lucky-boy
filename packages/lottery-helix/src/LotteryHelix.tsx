@@ -1,8 +1,5 @@
+import { ControlBar, ResultModal, SettingsModal, TopInfo } from "@lucky-boy/lottery";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { ControlBar } from "./components/ControlBar";
-import { ResultModal } from "./components/ResultModal";
-import { SettingsModal } from "./components/SettingsModal";
-import { TopInfo } from "./components/TopInfo";
 import type { LotteryHelixConfig, User } from "./types";
 import { useLotteryHelixScene } from "./useLotteryHelixScene";
 import { FALLBACK_LOTTERY_HELIX_CONFIG, useLotteryHelixStore } from "./useLotteryHelixStore";
@@ -539,7 +536,7 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
       {/* UI 层 / UI Layer */}
       <div className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-between p-6">
         {/* 顶部信息 / Top Info */}
-        <TopInfo />
+        <TopInfo state={state} config={config} />
 
         {/* 倒计时覆盖层 / Countdown Overlay */}
         {state === "COUNTDOWN" && countdown !== null && (
@@ -551,22 +548,27 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
         )}
 
         {/* 底部控制栏 / Bottom Control Bar */}
-        {areControlsVisible && (
-          <ControlBar
-            onStart={() => handleStart(true)}
-            onPause={handlePause}
-            onStop={handleStop}
-            onResetView={handleResetView}
-            onOpenSettings={() => setShowSettings(true)}
-            onToggleFullscreen={toggleFullScreen}
-            onScreenshot={handleScreenshot}
-            onStartRecord={handleStartRecord}
-            onStopRecord={handleStopRecord}
-            isRecording={isRecording}
-            showBottomControls={showBottomControls}
-            shortcutHint={config.showHelper ? `快捷键：${controlToggleShortcut} 切换控制面板` : undefined}
-          />
-        )}
+        <ControlBar
+          state={state}
+          text={config.text}
+          onStart={() => handleStart(true)}
+          onPause={handlePause}
+          onResume={() => handleStart(false)}
+          onStop={handleStop}
+          onReset={handleResetView}
+          onToggleFullscreen={toggleFullScreen}
+          onOpenSettings={() => setShowSettings(true)}
+          onToggleControls={() => setAreControlsVisible(!areControlsVisible)}
+          onScreenshot={handleScreenshot}
+          onToggleRecord={() => {
+            if (isRecording) handleStopRecord();
+            else handleStartRecord();
+          }}
+          isRecording={isRecording}
+          showTools={config.showTools}
+          showHelper={config.showHelper}
+          areControlsVisible={areControlsVisible}
+        />
 
         {!areControlsVisible && showBottomControls && isDesktopViewport && config.showHelper && (
           <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 pointer-events-none">
@@ -580,11 +582,35 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
 
       {/* 结果弹窗 / Result Modal */}
       {state === "RESULT" && currentWinner && (
-        <ResultModal winner={currentWinner} autoNextCount={autoNextCount} onClose={handleCloseResult} />
+        <ResultModal
+          winner={currentWinner}
+          text={config.text}
+          showResultAutoButton={config.showResultAutoButton}
+          showResultNextButton={config.showResultNextButton}
+          autoNextCount={autoNextCount}
+          onAutoStart={() => handleCloseResult(true)}
+          onNext={() => handleCloseResult(true)}
+          onClose={() => handleCloseResult(false)}
+        />
       )}
 
       {/* 设置弹窗 / Settings Modal */}
-      {showSettings && <SettingsModal onClose={() => setShowSettings(false)} onSave={handleSaveSettings} />}
+      {showSettings && (
+        <SettingsModal
+          config={config}
+          onUpdateConfig={(updates) => {
+            updateConfig(updates);
+            localStorage.setItem("lotteryConfig_v3", JSON.stringify({ ...config, ...updates }));
+          }}
+          onClose={() => setShowSettings(false)}
+          onReset={() => {
+            if (window.confirm("确定要恢复默认设置吗？")) {
+              setConfig(FALLBACK_LOTTERY_HELIX_CONFIG);
+              localStorage.removeItem("lotteryConfig_v3");
+            }
+          }}
+        />
+      )}
 
       {/* Loading Overlay */}
       {isLoadingData && (

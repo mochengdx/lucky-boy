@@ -1,4 +1,4 @@
-import type { PlanetStarConfig } from "@lucky-boy/planet-star";
+import type { PlanetStarConfig } from "@lucky-boy/lottery-mars";
 
 export const PLANET_STAR_DEFAULT_CONFIG: PlanetStarConfig = {
   text: {

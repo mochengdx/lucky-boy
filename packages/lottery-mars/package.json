@@ -1,5 +1,5 @@
 {
-  "name": "@lucky-boy/planet-star",
+  "name": "@lucky-boy/lottery-mars",
   "version": "1.0.0",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -14,6 +14,7 @@
     "three": "^0.158.0"
   },
   "dependencies": {
+    "@lucky-boy/lottery": "workspace:*",
     "@tweenjs/tween.js": "^18.6.4",
     "zustand": "^4.0.0",
     "clsx": "^2.0.0",

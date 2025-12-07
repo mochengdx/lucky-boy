@@ -1,10 +1,14 @@
 import React from "react";
-import { useLotteryHelixStore } from "../useLotteryHelixStore";
+import { BaseLotteryConfig, LotteryState } from "../types";
 import { BgmPlayer } from "./BgmPlayer";
 
-export const TopInfo: React.FC = () => {
-  const { state, config } = useLotteryHelixStore();
-  const { text, atmosphereUrl } = config;
+interface TopInfoProps {
+  state: LotteryState;
+  config: BaseLotteryConfig;
+}
+
+export const TopInfo: React.FC<TopInfoProps> = ({ state, config }) => {
+  const { text, atmosphereUrl, bgmUrl, loopBgm } = config;
 
   return (
     <div className="flex justify-between items-start pointer-events-auto w-full gap-3 md:gap-6">
@@ -39,7 +43,7 @@ export const TopInfo: React.FC = () => {
 
       <div className="flex-shrink-0 flex flex-col md:flex-row items-end md:items-center gap-2 md:gap-4">
         <div className="pt-1 md:pt-0 order-2 md:order-1">
-          <BgmPlayer />
+          <BgmPlayer bgmUrl={bgmUrl} loopBgm={loopBgm} />
         </div>
         {atmosphereUrl && (
           <img

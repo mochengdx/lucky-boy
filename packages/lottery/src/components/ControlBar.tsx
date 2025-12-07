@@ -1,7 +1,9 @@
 import React from "react";
-import { useLotteryHelixStore } from "../useLotteryHelixStore";
+import type { LotteryState, LotteryTextConfig } from "../types";
 
 interface ControlBarProps {
+  state: LotteryState;
+  text: LotteryTextConfig;
   onStart: () => void;
   onPause: () => void;
   onStop: () => void;
@@ -17,6 +19,8 @@ interface ControlBarProps {
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
+  state,
+  text,
   onStart,
   onPause,
   onStop,
@@ -30,9 +34,6 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   showBottomControls = true,
   shortcutHint
 }) => {
-  const { state, config } = useLotteryHelixStore();
-  const { text } = config;
-
   return (
     <div className="flex justify-center items-end pb-4 md:pb-8 pointer-events-auto relative w-full">
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 px-2 py-2 md:px-3 md:py-3 rounded-full flex gap-2 md:gap-3 items-center shadow-2xl">

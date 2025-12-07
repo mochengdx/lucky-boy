@@ -8,7 +8,7 @@
     "test": "vitest --config vitest.simple.config.ts"
   },
   "dependencies": {
-    "@lucky-boy/planet-star": "workspace:*",
+    "@lucky-boy/lottery-mars": "workspace:*",
     "@lucky-boy/lottery-helix": "workspace:*",
     "@tweenjs/tween.js": "^18.6.4",
     "antd-mobile": "^5.41.1",

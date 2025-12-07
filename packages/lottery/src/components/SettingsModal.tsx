@@ -1,23 +1,28 @@
-import React, { useState } from "react";
-import type { PlanetStarTextConfig } from "../types";
-import { usePlanetStarStore } from "../usePlanetStarStore";
+import { useState } from "react";
+import type { BaseLotteryConfig, LotteryTextConfig } from "../types";
 
-interface SettingsModalProps {
+interface SettingsModalProps<TConfig extends BaseLotteryConfig> {
+  config: TConfig;
+  onUpdateConfig: (config: Partial<TConfig>) => void;
   onClose: () => void;
-  onSave: () => void;
+  onReset: () => void;
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave }) => {
-  const { config, updateConfig } = usePlanetStarStore();
+export const SettingsModal = <TConfig extends BaseLotteryConfig>({
+  config,
+  onUpdateConfig,
+  onClose,
+  onReset
+}: SettingsModalProps<TConfig>) => {
   const [activeTab, setActiveTab] = useState<"general" | "text">("general");
 
-  const handleTextChange = (key: keyof PlanetStarTextConfig, value: string) => {
-    updateConfig({
+  const handleTextChange = (key: keyof LotteryTextConfig, value: string) => {
+    onUpdateConfig({
       text: {
         ...config.text,
         [key]: value
       }
-    });
+    } as Partial<TConfig>);
   };
 
   return (
@@ -54,7 +59,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.autoStartNextRound}
-                  onChange={(e) => updateConfig({ autoStartNextRound: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ autoStartNextRound: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -64,7 +69,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.showTools}
-                  onChange={(e) => updateConfig({ showTools: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ showTools: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -74,7 +79,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.showHelper}
-                  onChange={(e) => updateConfig({ showHelper: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ showHelper: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -84,7 +89,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.allowInteraction}
-                  onChange={(e) => updateConfig({ allowInteraction: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ allowInteraction: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -94,7 +99,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.showResultAutoButton}
-                  onChange={(e) => updateConfig({ showResultAutoButton: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ showResultAutoButton: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -104,7 +109,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.showResultNextButton}
-                  onChange={(e) => updateConfig({ showResultNextButton: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ showResultNextButton: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -117,7 +122,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   value={config.remoteUsersUrl || ""}
                   onChange={(e) => {
                     const val = e.target.value;
-                    updateConfig({ remoteUsersUrl: val });
+                    onUpdateConfig({ remoteUsersUrl: val } as Partial<TConfig>);
                   }}
                   placeholder="https://example.com/users.json"
                   className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary ${
@@ -141,7 +146,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   onChange={(e) => {
                     const val = e.target.value;
                     // Allow empty or validate URL
-                    updateConfig({ bgmUrl: val });
+                    onUpdateConfig({ bgmUrl: val } as Partial<TConfig>);
                   }}
                   placeholder="https://example.com/music.mp3"
                   className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary ${
@@ -162,7 +167,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   value={config.atmosphereUrl || ""}
                   onChange={(e) => {
                     const val = e.target.value;
-                    updateConfig({ atmosphereUrl: val });
+                    onUpdateConfig({ atmosphereUrl: val } as Partial<TConfig>);
                   }}
                   placeholder="https://example.com/image.png"
                   className={`w-full bg-gray-900 border rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary ${
@@ -185,7 +190,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   value={config.backgroundImageUrl || ""}
                   onChange={(e) => {
                     const val = e.target.value;
-                    updateConfig({ backgroundImageUrl: val });
+                    onUpdateConfig({ backgroundImageUrl: val } as Partial<TConfig>);
                   }}
                   placeholder="https://example.com/bg.jpg"
                   className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary"
@@ -199,13 +204,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   <input
                     type="color"
                     value={config.backgroundColor || "#050510"}
-                    onChange={(e) => updateConfig({ backgroundColor: e.target.value })}
+                    onChange={(e) => onUpdateConfig({ backgroundColor: e.target.value } as Partial<TConfig>)}
                     className="h-9 w-16 bg-transparent border border-gray-700 rounded cursor-pointer"
                   />
                   <input
                     type="text"
                     value={config.backgroundColor || "#050510"}
-                    onChange={(e) => updateConfig({ backgroundColor: e.target.value })}
+                    onChange={(e) => onUpdateConfig({ backgroundColor: e.target.value } as Partial<TConfig>)}
                     className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-planet-primary"
                   />
                 </div>
@@ -216,7 +221,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 <input
                   type="checkbox"
                   checked={config.loopBgm}
-                  onChange={(e) => updateConfig({ loopBgm: e.target.checked })}
+                  onChange={(e) => onUpdateConfig({ loopBgm: e.target.checked } as Partial<TConfig>)}
                   className="h-5 w-5 accent-planet-primary"
                 />
               </div>
@@ -228,7 +233,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={1}
                 max={10}
                 step={1}
-                onChange={(v) => updateConfig({ autoStartDelay: v * 1000 })}
+                onChange={(v) => onUpdateConfig({ autoStartDelay: v * 1000 } as Partial<TConfig>)}
               />
               <SettingSlider
                 label="展示持续时间 (秒)"
@@ -236,7 +241,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={1}
                 max={10}
                 step={1}
-                onChange={(v) => updateConfig({ spinDuration: v * 1000 })}
+                onChange={(v) => onUpdateConfig({ spinDuration: v * 1000 } as Partial<TConfig>)}
               />
               <SettingSlider
                 label="星球卡片数量"
@@ -244,7 +249,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={50}
                 max={500}
                 step={10}
-                onChange={(v) => updateConfig({ cardCount: v })}
+                onChange={(v) => onUpdateConfig({ cardCount: v } as Partial<TConfig>)}
               />
               <SettingSlider
                 label="旋转速度"
@@ -252,7 +257,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={0.01}
                 max={0.2}
                 step={0.01}
-                onChange={(v) => updateConfig({ spinSpeedMax: v })}
+                onChange={(v) => onUpdateConfig({ spinSpeedMax: v } as Partial<TConfig>)}
               />
 
               <hr className="border-gray-700" />
@@ -263,7 +268,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={1}
                 max={10}
                 step={1}
-                onChange={(v) => updateConfig({ swapInterval: v * 1000 })}
+                onChange={(v) => onUpdateConfig({ swapInterval: v * 1000 } as Partial<TConfig>)}
               />
               <SettingSlider
                 label="单次轮换数量"
@@ -271,7 +276,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={5}
                 max={50}
                 step={5}
-                onChange={(v) => updateConfig({ swapCount: v })}
+                onChange={(v) => onUpdateConfig({ swapCount: v } as Partial<TConfig>)}
               />
               <SettingSlider
                 label="背景粒子数量"
@@ -279,7 +284,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                 min={100}
                 max={3000}
                 step={100}
-                onChange={(v) => updateConfig({ particleCount: v })}
+                onChange={(v) => onUpdateConfig({ particleCount: v } as Partial<TConfig>)}
               />
 
               <div className="pt-4 border-t border-gray-700">
@@ -291,7 +296,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   max={2.0}
                   step={0.1}
                   suffix="x"
-                  onChange={(v) => updateConfig({ cardScale: v })}
+                  onChange={(v) => onUpdateConfig({ cardScale: v } as Partial<TConfig>)}
                 />
                 <SettingSlider
                   label="头像大小系数"
@@ -300,7 +305,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   max={1.3}
                   step={0.1}
                   suffix="x"
-                  onChange={(v) => updateConfig({ avatarSize: v })}
+                  onChange={(v) => onUpdateConfig({ avatarSize: v } as Partial<TConfig>)}
                 />
                 <SettingSlider
                   label="昵称字体大小"
@@ -309,7 +314,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   max={60}
                   step={1}
                   suffix="px"
-                  onChange={(v) => updateConfig({ nicknameFontSize: v })}
+                  onChange={(v) => onUpdateConfig({ nicknameFontSize: v } as Partial<TConfig>)}
                 />
                 <SettingSlider
                   label="昵称最大显示长度"
@@ -318,7 +323,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
                   max={12}
                   step={1}
                   suffix="字"
-                  onChange={(v) => updateConfig({ nicknameLimit: v })}
+                  onChange={(v) => onUpdateConfig({ nicknameLimit: v } as Partial<TConfig>)}
                 />
               </div>
             </>
@@ -458,15 +463,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
           )}
         </div>
 
-        <div className="p-4 border-t border-gray-700 flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2 rounded text-gray-400 hover:text-white transition">
-            取消
+        <div className="p-4 border-t border-gray-700 flex justify-between items-center">
+          <button onClick={onReset} className="text-red-400 hover:text-red-300 text-sm transition px-2">
+            恢复默认
           </button>
           <button
-            onClick={onSave}
-            className="bg-gradient-to-r from-[#ff7eb3] to-[#1dd1a1] text-white px-6 py-2 rounded font-bold text-sm"
+            onClick={onClose}
+            className="bg-gradient-to-r from-[#ff7eb3] to-[#1dd1a1] text-white px-6 py-2 rounded font-bold text-sm shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
           >
-            保存
+            完成
           </button>
         </div>
       </div>

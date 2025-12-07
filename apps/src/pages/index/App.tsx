@@ -1,4 +1,4 @@
-import { PlanetStar, type User } from "@lucky-boy/planet-star";
+import { PlanetStar, type User } from "@lucky-boy/lottery-mars";
 import { PLANET_STAR_DEFAULT_CONFIG } from "../../config/planetStarDefaultConfig";
 
 const REMOTE_USERS_URL = "";

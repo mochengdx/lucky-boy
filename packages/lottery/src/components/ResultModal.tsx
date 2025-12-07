@@ -1,16 +1,23 @@
 import React from "react";
-import type { User } from "../types";
-import { useLotteryHelixStore } from "../useLotteryHelixStore";
+import type { LotteryTextConfig, User } from "../types";
 
 interface ResultModalProps {
   winner: User;
   autoNextCount: number | null;
+  text: LotteryTextConfig;
+  showResultAutoButton: boolean;
+  showResultNextButton: boolean;
   onClose: (autoStart: boolean) => void;
 }
 
-export const ResultModal: React.FC<ResultModalProps> = ({ winner, autoNextCount, onClose }) => {
-  const { config } = useLotteryHelixStore();
-  const { text, showResultAutoButton, showResultNextButton } = config;
+export const ResultModal: React.FC<ResultModalProps> = ({
+  winner,
+  autoNextCount,
+  text,
+  showResultAutoButton,
+  showResultNextButton,
+  onClose
+}) => {
   const hasActionButtons = showResultAutoButton || showResultNextButton;
   const actionGridColumns = showResultAutoButton && showResultNextButton ? "grid-cols-2" : "grid-cols-1";
 

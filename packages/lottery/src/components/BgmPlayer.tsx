@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useLotteryHelixStore } from "../useLotteryHelixStore";
 
-export const BgmPlayer: React.FC = () => {
-  const { config } = useLotteryHelixStore();
-  const { bgmUrl, loopBgm } = config;
+interface BgmPlayerProps {
+  bgmUrl: string;
+  loopBgm: boolean;
+}
 
+export const BgmPlayer: React.FC<BgmPlayerProps> = ({ bgmUrl, loopBgm }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
