@@ -1,5 +1,5 @@
 import { PlanetStar, type User } from "@lucky-boy/planet-star";
-import { PLANET_STAR_DEFAULT_CONFIG } from "./config/planetStarDefaultConfig";
+import { PLANET_STAR_DEFAULT_CONFIG } from "../../config/planetStarDefaultConfig";
 
 const REMOTE_USERS_URL = "";
 const REMOTE_CONFIG_URL = "/planet-star-config.json";
