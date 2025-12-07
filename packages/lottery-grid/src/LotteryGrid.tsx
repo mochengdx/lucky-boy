@@ -137,6 +137,32 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
 
+  // BGM and Atmosphere
+  const bgmRef = useRef<HTMLAudioElement>(null);
+  const atmosphereRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    if (bgmRef.current) {
+      bgmRef.current.volume = 0.5;
+      if (config.bgmUrl && state !== "IDLE") {
+        bgmRef.current.play().catch(() => {});
+      } else {
+        bgmRef.current.pause();
+      }
+    }
+  }, [config.bgmUrl, state]);
+
+  useEffect(() => {
+    if (atmosphereRef.current) {
+      atmosphereRef.current.volume = 0.5;
+      if (config.atmosphereUrl) {
+        atmosphereRef.current.play().catch(() => {});
+      } else {
+        atmosphereRef.current.pause();
+      }
+    }
+  }, [config.atmosphereUrl]);
+
   // Initialize Data
   useEffect(() => {
     const savedConfigStr = localStorage.getItem("lotteryGridConfig_v1");
@@ -215,6 +241,30 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
     }
   }, [users, config.remoteUsersUrl, fallbackDemoUsers, setAllUsers]);
 
+  // Auto Start Next Round Logic
+  useEffect(() => {
+    if (state === "RESULT" && config.autoStartNextRound) {
+      const delay = config.autoStartDelay || 3000;
+      const seconds = Math.ceil(delay / 1000);
+      setAutoNextCount(seconds);
+
+      let remaining = seconds;
+      const timer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          handleCloseResult(true); // Auto start next
+        } else {
+          setAutoNextCount(remaining);
+        }
+      }, 1000);
+
+      return () => clearInterval(timer);
+    } else {
+      setAutoNextCount(null);
+    }
+  }, [state, config.autoStartNextRound, config.autoStartDelay]);
+
   // Handlers
   const handleStart = (withCountdown = true) => {
     if (state !== "IDLE" && state !== "PAUSED") return;
@@ -238,6 +288,12 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
     }
   };
 
+  // Ref to access latest handleStart in async callbacks
+  const handleStartRef = useRef(handleStart);
+  useEffect(() => {
+    handleStartRef.current = handleStart;
+  });
+
   const handlePause = () => {
     if (state === "SPINNING") setState("PAUSED");
   };
@@ -252,7 +308,7 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
     resetView(() => {
       if (autoStart) {
         setTimeout(() => {
-          handleStart(false);
+          handleStartRef.current(false);
         }, 200);
       }
     });
@@ -410,6 +466,10 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
           </div>
         </div>
       )}
+
+      {/* Audio Elements */}
+      {config.bgmUrl && <audio ref={bgmRef} src={config.bgmUrl} loop={config.loopBgm} />}
+      {config.atmosphereUrl && <audio ref={atmosphereRef} src={config.atmosphereUrl} loop />}
     </div>
   );
 });
