@@ -1,6 +1,5 @@
 import { LotteryGrid, type User } from "@lucky-boy/lottery-grid";
 
-const REMOTE_USERS_URL = "";
 const REMOTE_CONFIG_URL = "/lottery-grid-config.json";
 
 const AVATARS = ["/assets/avatar1.jpg", "/assets/avatar2.jpg", "/assets/avatar3.jpg", "/assets/avatar4.jpg"];

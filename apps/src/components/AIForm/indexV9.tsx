@@ -1362,7 +1362,9 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
             newErrors[path] = field.errorMessage || "格式不正确";
             isValid = false;
           }
-        } catch (e) {}
+        } catch (_e) {
+          // ignore
+        }
       }
       if (field.type === "array" && Array.isArray(value)) {
         value.forEach((item, index) => {
@@ -1396,7 +1398,7 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
         uid: user.uid
       });
       setSubmitted(true);
-    } catch (e) {
+    } catch (_e) {
       alert("提交失败");
     }
     setSubmitting(false);
@@ -1694,7 +1696,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
             ))}
         </div>
       );
-    case "checkbox":
+    case "checkbox": {
       const currentVals = Array.isArray(value) ? value : [];
       const toggleCheck = (optVal) => {
         if (currentVals.includes(optVal)) onChange(currentVals.filter((v) => v !== optVal));
@@ -1721,6 +1723,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
             ))}
         </div>
       );
+    }
     case "switch":
       return (
         <button
@@ -1759,7 +1762,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
           ))}
         </div>
       );
-    case "array":
+    case "array": {
       const items = Array.isArray(value) ? value : [];
       return (
         <div className="space-y-3">
@@ -1820,6 +1823,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
           </button>
         </div>
       );
+    }
     default:
       return (
         <div className="relative">

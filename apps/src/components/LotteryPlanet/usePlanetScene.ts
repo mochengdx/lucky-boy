@@ -185,7 +185,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
     // clear existing cards
     cardsRef.current.forEach((c) => {
       c.geometry.dispose();
-      // @ts-ignore
+      // @ts-expect-error: ignore type error
       if (c.material && (c.material as any).map) (c.material as any).map.dispose();
     });
     cardsRef.current = [];
@@ -207,7 +207,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
       card.position.copy(position);
       card.lookAt(0, 0, 0);
       // store user data
-      // @ts-ignore
+      // @ts-expect-error: ignore type error
       card.userData = { id: user.id, data: user, originalPos: position.clone() };
       planetGroup.add(card);
       cardsRef.current.push(card);
