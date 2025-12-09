@@ -28,7 +28,7 @@ function App() {
       configUrl={REMOTE_CONFIG_URL}
       defaultConfig={{
         text: {
-          title: "2026年会 - 照片墙",
+          title: "2026年会",
           subTitle: "",
           statusIdle: "就绪",
           statusCountdown: "启动中...",
