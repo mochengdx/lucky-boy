@@ -1,4 +1,4 @@
-import { ControlBar, ResultModal, SettingsModal, TopInfo } from "@lucky-boy/lottery";
+import { ControlBar, ResultModal, SettingsModal, TopInfo } from "@lucky-boy/lottery-ui";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { PlanetStarConfig, User } from "./types";
 import { usePlanetStarScene } from "./usePlanetStarScene";

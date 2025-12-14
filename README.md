@@ -21,7 +21,7 @@
 
 | Package                    | Description                                      |
 | -------------------------- | ------------------------------------------------ |
-| `@lucky-boy/lottery`       | Core shared UI components, types, and utilities. |
+| `@lucky-boy/lottery-ui`    | Core shared UI components, types, and utilities. |
 | `@lucky-boy/lottery-mars`  | 3D Planet visualization component.               |
 | `@lucky-boy/lottery-helix` | 3D Helix visualization component.                |
 | `@lucky-boy/lottery-grid`  | Grid visualization component.                    |

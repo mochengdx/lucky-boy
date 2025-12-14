@@ -1,4 +1,4 @@
-import type { BaseLotteryConfig, LotteryState, LotteryTextConfig, User } from "@lucky-boy/lottery";
+import type { BaseLotteryConfig, LotteryState, LotteryTextConfig, User } from "@lucky-boy/lottery-ui";
 import type * as THREE from "three";
 
 export type { User };
