@@ -1,5 +1,5 @@
 import { ControlBar, ResultModal, SettingsModal, TopInfo } from "@lucky-boy/lottery";
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { PlanetStarConfig, User } from "./types";
 import { usePlanetStarScene } from "./usePlanetStarScene";
 import { FALLBACK_PLANET_STAR_CONFIG, usePlanetStarStore } from "./usePlanetStarStore";
@@ -299,6 +299,10 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     setVisibleUsers(allUsers.slice(0, config.cardCount));
   }, [allUsers, config.cardCount, setVisibleUsers]);
 
+  const toggleControlsVisibility = useCallback(() => {
+    setAreControlsVisible((prev) => !prev);
+  }, []);
+
   useEffect(() => {
     if (!showBottomControls) {
       setAreControlsVisible(false);
@@ -308,10 +312,26 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     setAreControlsVisible(true);
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "h") {
-        event.preventDefault();
-        setAreControlsVisible((prev) => !prev);
+      const target = event.target as HTMLElement | null;
+      if (target) {
+        const tagName = target.tagName;
+        if (tagName === "INPUT" || tagName === "TEXTAREA" || target.isContentEditable) {
+          return;
+        }
       }
+
+      const pressedToggleKey = event.code === "KeyH" || event.key === "H" || event.key === "h";
+      if (!pressedToggleKey) {
+        return;
+      }
+
+      const hasModifier = event.shiftKey && (event.metaKey || event.ctrlKey);
+      if (!hasModifier) {
+        return;
+      }
+
+      event.preventDefault();
+      toggleControlsVisibility();
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -319,7 +339,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showBottomControls]);
+  }, [showBottomControls, toggleControlsVisibility]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -465,6 +485,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
 
     try {
       // Capture stream at 30 FPS / 以 30 FPS 捕获流
+      // @ts-ignore captureStream is not yet universally typed in the DOM lib
       const stream = canvas.captureStream(30); // 30 FPS
       const mimeTypes = [
         'video/mp4; codecs="avc1.4d002a, mp4a.40.2"', // H.264 + AAC (最通用的 MP4)
