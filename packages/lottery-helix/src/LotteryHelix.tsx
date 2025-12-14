@@ -4,6 +4,9 @@ import type { LotteryHelixConfig, User } from "./types";
 import { useLotteryHelixScene } from "./useLotteryHelixScene";
 import { FALLBACK_LOTTERY_HELIX_CONFIG, useLotteryHelixStore } from "./useLotteryHelixStore";
 
+// EN: LotteryHelix pairs the DNA-style particle scene with shared dialogs and controls for a unified UX.
+// CN: LotteryHelix 将 DNA 螺旋粒子场景与通用弹窗、控制条结合，提供一致的抽奖体验。
+
 interface RemoteUser {
   uid?: number | string;
   nick_name?: unknown;

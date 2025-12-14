@@ -4,6 +4,9 @@ import type { LotteryGridConfig, User } from "./types";
 import { useLotteryGridScene } from "./useLotteryGridScene";
 import { FALLBACK_LOTTERY_GRID_CONFIG, useLotteryGridStore } from "./useLotteryGridStore";
 
+// EN: LotteryGrid renders the 2D grid canvas while sharing the unified control surface from lottery-ui.
+// CN: LotteryGrid 负责绘制 2D 网格画布，并复用 lottery-ui 提供的控制面板与弹窗。
+
 interface RemoteUser {
   uid?: number | string;
   nick_name?: unknown;

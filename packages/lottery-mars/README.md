@@ -1,72 +1,63 @@
-# PlanetStar
+# @lucky-boy/lottery-mars
 
-**PlanetStar** is a high-performance, interactive 3D lottery component built with **React** and **Three.js**. It features a visually stunning planet composed of user cards, dynamic animations, and a complete lottery flow control system.
+> EN: Lottery Mars is a Three.js powered 3D lottery scene that works with the shared lottery-ui controls.  
+> CN: Lottery Mars 基于 Three.js 构建，并与 lottery-ui 控件协同工作的 3D 抽奖场景。
 
-## Features
+## Features · 特性
 
-- **3D Planet Visualization**: Renders hundreds of user cards on a rotating 3D sphere using Fibonacci distribution for even spacing.
-- **High Performance**: Optimized with Three.js, supporting efficient texture caching and particle systems.
-- **Interactive Controls**: Full control over the lottery process (Start, Pause, Stop, Reset).
-- **Customizable**: Extensive configuration options for visual appearance, animation speeds, and text content.
-- **Async Data Support**: Seamlessly handles asynchronous user data loading with fallback to demo data.
-- **Tools**: Built-in screenshot and screen recording capabilities (toggleable).
-- **Responsive**: Adapts to different screen sizes and aspect ratios.
+- EN: Animated planet core with particle orbits and winner spotlight transitions. / CN: 动态星球核心与粒子环绕效果，支持获奖者聚焦。
+- EN: Background image overlay with adjustable opacity for brand storytelling. / CN: 支持背景图与透明遮罩，便于呈现品牌视觉。
+- EN: Media recording hooks and keyboard shortcuts inherited from lottery-ui. / CN: 继承 lottery-ui 的录屏能力与快捷键控制。
 
-## Installation
+## Installation · 安装
 
 ```bash
-pnpm add @lucky-boy/planet-star
+pnpm add @lucky-boy/lottery-mars
+# peer deps
+pnpm add three react react-dom
 ```
 
-## Usage
+## Usage · 使用示例
 
 ```tsx
-import { PlanetStar, PlanetStarRef } from "@lucky-boy/planet-star";
-import { useRef } from "react";
+import { PlanetStar } from "@lucky-boy/lottery-mars";
+import type { PlanetStarConfig, User } from "@lucky-boy/lottery-mars";
 
-const App = () => {
-  const planetRef = useRef<PlanetStarRef>(null);
+const users: User[] = [
+  { id: 1, name: "Alice" },
+  { id: 2, name: "Bob" }
+];
 
-  // User data (can be an array or a Promise)
-  const users = [
-    { id: "1", name: "User 1", avatarUrl: "..." }
-    // ...
-  ];
-
-  return (
-    <div style={{ width: "100vw", height: "100vh" }}>
-      <PlanetStar
-        ref={planetRef}
-        users={users}
-        demoUsers={[]} // Optional fallback data
-      />
-    </div>
-  );
+const config: Partial<PlanetStarConfig> = {
+  text: {
+    title: "Mars Lottery",
+    subtitle: "火星特别奖"
+  },
+  backgroundImageUrl: "/assets/mars-bg.png",
+  radius: 28
 };
+
+export function LotteryMarsDemo() {
+  return <PlanetStar users={users} config={config} />;
+}
 ```
 
-## Configuration
+## Configuration Highlights · 关键配置
 
-The component exposes a settings modal (accessible via UI or ref) to adjust various parameters:
+| Field                      | Description                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `radius`                   | EN: Planet radius controlling card orbit distance. / CN: 星球半径，决定卡片运行距离。   |
+| `cardWidth` / `cardHeight` | EN: Card billboard size. / CN: 卡片牌面尺寸。                                           |
+| `particleSpeedMax`         | EN: Maximum particle drift speed. / CN: 粒子漂移的最大速度。                            |
+| `backgroundImageUrl`       | EN: Background image path rendered beneath the canvas. / CN: 在画布下绘制的背景图地址。 |
 
-- **Visuals**: Card count, size, scale, planet radius, particle count.
-- **Animation**: Spin speed, duration, auto-start delay.
-- **Text**: Customizable labels for all UI elements.
-- **Tools**: Toggle screenshot and recording buttons.
+## Development · 本地开发
 
-## Key Technologies
+```bash
+pnpm install
+pnpm run build
+```
 
-- **Three.js**: Core rendering engine for the 3D scene.
-- **React**: Component structure and state management.
-- **Zustand**: Global state management for the lottery system.
-- **Tween.js**: Smooth animations for camera movements and card effects.
+## License · 许可
 
-## Architecture
-
-- **`PlanetStar.tsx`**: Main entry point, handles React lifecycle, UI overlays, and data loading.
-- **`usePlanetStarScene.ts`**: Encapsulates all Three.js logic (Scene, Camera, Renderer, Animation Loop).
-- **`usePlanetStarStore.ts`**: Centralized state store for configuration and runtime status.
-
-## Performance Note
-
-The **Screenshot** and **Screen Recording** features require `preserveDrawingBuffer: true` in the WebGL renderer. This is automatically managed based on the "Show Tools" configuration to ensure optimal performance when tools are not in use.
+MIT

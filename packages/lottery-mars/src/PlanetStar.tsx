@@ -4,6 +4,9 @@ import type { PlanetStarConfig, User } from "./types";
 import { usePlanetStarScene } from "./usePlanetStarScene";
 import { FALLBACK_PLANET_STAR_CONFIG, usePlanetStarStore } from "./usePlanetStarStore";
 
+// EN: PlanetStar stitches the Three.js scene with shared lottery UI elements to power the Mars experience.
+// CN: PlanetStar 将 Three.js 场景与通用抽奖 UI 组合，驱动火星主题的抽奖体验。
+
 interface RemoteUser {
   uid?: number | string;
   nick_name?: unknown;

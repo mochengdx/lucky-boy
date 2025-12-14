@@ -1,72 +1,54 @@
-# PlanetStar
+# @lucky-boy/lottery-helix
 
-**PlanetStar** is a high-performance, interactive 3D lottery component built with **React** and **Three.js**. It features a visually stunning planet composed of user cards, dynamic animations, and a complete lottery flow control system.
+> EN: DNA-inspired 3D lottery animation featuring spiraling user cards and atmospheric lighting.  
+> CN: DNA 螺旋造型的 3D 抽奖动画，结合用户卡片与灯光效果。
 
-## Features
+## Features · 特性
+- EN: Parametric helix controls for radius, height, and turn count. / CN: 提供半径、高度、圈数等参数化控制。
+- EN: Supports remote user ingestion with texture caching for performance. / CN: 支持远程用户数据加载并缓存纹理以提升性能。
+- EN: Shares control overlays, result modal, and settings drawer with lottery-ui. / CN: 复用 lottery-ui 的控制条、结果弹窗与设置面板。
 
-- **3D Planet Visualization**: Renders hundreds of user cards on a rotating 3D sphere using Fibonacci distribution for even spacing.
-- **High Performance**: Optimized with Three.js, supporting efficient texture caching and particle systems.
-- **Interactive Controls**: Full control over the lottery process (Start, Pause, Stop, Reset).
-- **Customizable**: Extensive configuration options for visual appearance, animation speeds, and text content.
-- **Async Data Support**: Seamlessly handles asynchronous user data loading with fallback to demo data.
-- **Tools**: Built-in screenshot and screen recording capabilities (toggleable).
-- **Responsive**: Adapts to different screen sizes and aspect ratios.
-
-## Installation
-
+## Installation · 安装
 ```bash
-pnpm add @lucky-boy/planet-star
+pnpm add @lucky-boy/lottery-helix
+# peer deps
+pnpm add three react react-dom
 ```
 
-## Usage
-
+## Usage · 使用示例
 ```tsx
-import { PlanetStar, PlanetStarRef } from "@lucky-boy/planet-star";
-import { useRef } from "react";
+import { LotteryHelix } from "@lucky-boy/lottery-helix";
+import type { LotteryHelixConfig, User } from "@lucky-boy/lottery-helix";
 
-const App = () => {
-  const planetRef = useRef<PlanetStarRef>(null);
+const users: User[] = [
+  { id: "001", name: "Alice" },
+  { id: "002", name: "Bob" }
+];
 
-  // User data (can be an array or a Promise)
-  const users = [
-    { id: "1", name: "User 1", avatarUrl: "..." }
-    // ...
-  ];
-
-  return (
-    <div style={{ width: "100vw", height: "100vh" }}>
-      <PlanetStar
-        ref={planetRef}
-        users={users}
-        demoUsers={[]} // Optional fallback data
-      />
-    </div>
-  );
+const overrides: Partial<LotteryHelixConfig> = {
+  radius: 15,
+  height: 40,
+  turns: 3
 };
+
+export function HelixDemo() {
+  return <LotteryHelix users={users} {...overrides} />;
+}
 ```
 
-## Configuration
+## Configuration Highlights · 关键配置
+| Field | Description |
+| ----- | ----------- |
+| `radius` | EN: Controls how far cards orbit from the center axis. / CN: 控制卡片到中心轴的距离。 |
+| `height` | EN: Total vertical distance covered by the helix. / CN: 螺旋覆盖的总高度。 |
+| `turns` | EN: Number of helix rotations. / CN: 螺旋旋转圈数。 |
+| `particleSpeedMax` | EN: Upper bound for particle drift speed. / CN: 粒子漂移速度上限。 |
 
-The component exposes a settings modal (accessible via UI or ref) to adjust various parameters:
+## Development · 本地开发
+```bash
+pnpm install
+pnpm run build
+```
 
-- **Visuals**: Card count, size, scale, planet radius, particle count.
-- **Animation**: Spin speed, duration, auto-start delay.
-- **Text**: Customizable labels for all UI elements.
-- **Tools**: Toggle screenshot and recording buttons.
-
-## Key Technologies
-
-- **Three.js**: Core rendering engine for the 3D scene.
-- **React**: Component structure and state management.
-- **Zustand**: Global state management for the lottery system.
-- **Tween.js**: Smooth animations for camera movements and card effects.
-
-## Architecture
-
-- **`PlanetStar.tsx`**: Main entry point, handles React lifecycle, UI overlays, and data loading.
-- **`usePlanetStarScene.ts`**: Encapsulates all Three.js logic (Scene, Camera, Renderer, Animation Loop).
-- **`usePlanetStarStore.ts`**: Centralized state store for configuration and runtime status.
-
-## Performance Note
-
-The **Screenshot** and **Screen Recording** features require `preserveDrawingBuffer: true` in the WebGL renderer. This is automatically managed based on the "Show Tools" configuration to ensure optimal performance when tools are not in use.
+## License · 许可
+MIT
