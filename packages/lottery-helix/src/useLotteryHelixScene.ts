@@ -275,7 +275,6 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
   // Update fog color when background color changes
   useEffect(() => {
     if (sceneRef.current && sceneRef.current.fog && config.backgroundColor) {
-      // @ts-expect-error: fog color type mismatch
       sceneRef.current.fog.color.set(config.backgroundColor);
     }
   }, [config.backgroundColor]);
@@ -488,7 +487,6 @@ export function useLotteryHelixScene(containerRef: React.RefObject<HTMLDivElemen
     ctx.strokeStyle = theme.border;
     ctx.lineWidth = 4;
     ctx.beginPath();
-    // @ts-expect-error: roundRect is new in Canvas API
     if (ctx.roundRect) ctx.roundRect(5, 5, 246, 130, 15);
     else ctx.rect(5, 5, 246, 130); // Fallback
     ctx.fill();

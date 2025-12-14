@@ -464,10 +464,14 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     if (!canvas) return;
 
     try {
-      // @ts-expect-error: captureStream is not in TS lib
       // Capture stream at 30 FPS / 以 30 FPS 捕获流
       const stream = canvas.captureStream(30); // 30 FPS
-      const mimeTypes = ["video/webm;codecs=vp9", "video/webm", "video/mp4"];
+      const mimeTypes = [
+        'video/mp4; codecs="avc1.4d002a, mp4a.40.2"', // H.264 + AAC (最通用的 MP4)
+        "video/mp4", // 基础 MP4
+        "video/webm; codecs=h264", // WebM 容器但使用 H.264
+        "video/webm" // 最后的回退方案
+      ];
       const mimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type)) || "";
 
       if (!mimeType) {
@@ -490,7 +494,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
 
       // Handle stop event to save file / 处理停止事件以保存文件
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType || "video/webm" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
@@ -498,6 +502,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         link.download = `planet-star-record-${Date.now()}.${ext}`;
         link.click();
         URL.revokeObjectURL(url);
+        recordedChunksRef.current = [];
       };
 
       mediaRecorder.start();
@@ -527,18 +532,30 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
 
   return (
     <div
-      className="relative w-full h-screen overflow-hidden font-sans text-white bg-cover bg-center bg-no-repeat"
+      className="relative w-full h-screen overflow-hidden font-sans text-white"
       data-item={123}
       style={{
-        backgroundColor: config.backgroundColor || "#050510",
-        backgroundImage: config.backgroundImageUrl ? `url(${config.backgroundImageUrl})` : undefined
+        backgroundColor: config.backgroundColor || "#050510"
       }}
     >
+      {config.backgroundImageUrl && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `url(${config.backgroundImageUrl})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            opacity: 0.1,
+            zIndex: 0
+          }}
+        />
+      )}
       {/* 3D 容器 / 3D Container */}
-      <div ref={containerRef} className="absolute inset-0 z-0" />
+      <div ref={containerRef} className="absolute inset-0" style={{ zIndex: 1 }} />
 
       {/* UI 层 / UI Layer */}
-      <div className="absolute inset-0 z-10 pointer-events-none flex flex-col justify-between p-6">
+      <div className="absolute inset-0 flex flex-col justify-between p-6" style={{ zIndex: 2, pointerEvents: "none" }}>
         {/* 顶部信息 / Top Info */}
         <TopInfo state={state} config={config} />
 
@@ -552,33 +569,37 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         )}
 
         {/* 底部控制栏 / Bottom Control Bar */}
-        <ControlBar
-          state={state}
-          text={config.text}
-          onStart={() => handleStart(true)}
-          onPause={handlePause}
-          onResume={() => handleStart(false)}
-          onStop={handleStop}
-          onResetView={handleResetView}
-          onToggleFullscreen={toggleFullScreen}
-          onOpenSettings={() => setShowSettings(true)}
-          onToggleControls={() => setAreControlsVisible(!areControlsVisible)}
-          onScreenshot={handleScreenshot}
-          onStartRecord={handleStartRecord}
-          onStopRecord={handleStopRecord}
-          isRecording={isRecording}
-          showTools={config.showTools}
-          showHelper={config.showHelper}
-          areControlsVisible={areControlsVisible}
-        />
-
-        {!areControlsVisible && showBottomControls && isDesktopViewport && config.showHelper && (
-          <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 pointer-events-none">
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs md:text-sm text-gray-200 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
-              <span className="text-lg">❔</span>
-              <span className="whitespace-nowrap">按 {controlToggleShortcut} 显示控制面板</span>
+        {areControlsVisible ? (
+          <ControlBar
+            state={state}
+            text={config.text}
+            onStart={() => handleStart(true)}
+            onPause={handlePause}
+            onResume={() => handleStart(false)}
+            onStop={handleStop}
+            onResetView={handleResetView}
+            onToggleFullscreen={toggleFullScreen}
+            onOpenSettings={() => setShowSettings(true)}
+            onToggleControls={() => setAreControlsVisible(!areControlsVisible)}
+            onScreenshot={handleScreenshot}
+            onStartRecord={handleStartRecord}
+            onStopRecord={handleStopRecord}
+            isRecording={isRecording}
+            showTools={config.showTools}
+            showHelper={config.showHelper}
+            areControlsVisible={areControlsVisible}
+          />
+        ) : (
+          showBottomControls &&
+          isDesktopViewport &&
+          config.showHelper && (
+            <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 pointer-events-none">
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs md:text-sm text-gray-200 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
+                <span className="text-lg">❔</span>
+                <span className="whitespace-nowrap">按 {controlToggleShortcut} 显示控制面板</span>
+              </div>
             </div>
-          </div>
+          )
         )}
       </div>
 

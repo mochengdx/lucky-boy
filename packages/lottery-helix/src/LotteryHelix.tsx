@@ -478,7 +478,6 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
     if (!canvas) return;
 
     try {
-      // @ts-expect-error: captureStream is not in TS lib
       // Capture stream at 30 FPS / 以 30 FPS 捕获流
       const stream = canvas.captureStream(30); // 30 FPS
       const mediaRecorder = new MediaRecorder(stream, { mimeType: "video/webm" });
