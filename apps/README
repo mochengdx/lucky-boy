@@ -20,9 +20,9 @@ npm i -g pnpm
 
 pnpm install
 
-3. Start examples app:
+3. Start the apps/demo app:
 
-pnpm run dev:examples
+pnpm run dev:apps
 
 4.Start DevTools (separately, optional):
 

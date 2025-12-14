@@ -8,16 +8,16 @@ body,
 }
 
 /* From planet.html */
-body {
+/* body {
   margin: 0;
   overflow: hidden;
   background-color: #050510;
   font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
+} */
 
 /* 玻璃拟态卡片 - 基础版 */
 .glass-panel {
-  background: rgba(20, 30, 60, 0.4);
+  /* background: rgba(20, 30, 60, 0.4); */
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);

@@ -2,13 +2,34 @@ import * as TWEEN from "@tweenjs/tween.js";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlanetStarStore } from "./usePlanetStarStore";
-
+// { border: "#42C2FF", background: "#254E70" },
+// { border: "#B762FE", background: "#6A3B9E" },
+// { border: "#C1FF72", background: "#709E3B" },
+// { border: "#FF85E1", background: "#A14E87" }
 const CARD_THEME_COLORS = [
-  { border: "#42C2FF", background: "#254E70" },
-  { border: "#B762FE", background: "#6A3B9E" },
-  { border: "#C1FF72", background: "#709E3B" },
-  { border: "#FF85E1", background: "#A14E87" }
+  { background: "#DE2910", border: "#FFFFFF" }, // 中国红 (Chinese Red)
+  { background: "#177CB0", border: "#FFFFFF" }, // 天青 (Azure)
+  { background: "#8D4BBB", border: "#FFFFFF" }, // 紫檀 (Purple Sandalwood)
+  { background: "#F05654", border: "#FFFFFF" }, // 银红 (Silver Red)
+  { background: "#66CCFF", border: "#FFFFFF" }, // 蔚蓝 (Cerulean)
+  { background: "#C77EB5", border: "#FFFFFF" }, // 葛巾紫 (Gejin Purple)
+  { background: "#F1939C", border: "#FFFFFF" } // 桃夭 (Peach Blossom)
 ];
+// const CARD_THEME_COLORS = [
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#DE2910" }, // 中国红 (Chinese Red)
+//   { border: "#FFFFFF", background: "#104E8B" }, // 深蓝色 (Deep Blue)
+//   { border: "#FFFFFF", background: "#FFC125" }, // 金色 (Gold)
+//   { border: "#FFFFFF", background: "#5C5C5C" }, // 黑色 (Black)
+//   { border: "#FFFFFF", background: "#D1D1D1" }, // 灰色 (Grey)
+//   { border: "#FFFFFF", background: "#C0C0C0" } // 银色 (Silver)
+// ];
 
 export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement | null>) {
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -21,6 +42,11 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
   const swapIntervalRef = useRef<number | null>(null);
   const highlightedCardRef = useRef<THREE.Mesh | null>(null);
   const highlightTweensRef = useRef<any[]>([]);
+
+  // Interaction Refs
+  const isDraggingRef = useRef(false);
+  const previousMousePositionRef = useRef({ x: 0, y: 0 });
+  const lastInteractionTimeRef = useRef(0);
 
   // Store
   const {
@@ -66,7 +92,8 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     // 创建场景对象 / Create Scene object
     const scene = new THREE.Scene();
     // 添加雾效，增强深度感 / Add fog for depth perception
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.0008);
+    const fogColor = config.backgroundColor || 0x050510;
+    scene.fog = new THREE.FogExp2(fogColor, 0.0008);
     sceneRef.current = scene;
 
     // 创建透视相机 / Create Perspective Camera
@@ -87,11 +114,62 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
+    // Interaction Handlers
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const store = usePlanetStarStore.getState();
+      if (store.state !== "IDLE" || !store.config.allowInteraction) return;
+
+      isDraggingRef.current = true;
+      lastInteractionTimeRef.current = Date.now();
+
+      const clientX = "touches" in e ? (e as TouchEvent).touches[0].clientX : (e as MouseEvent).clientX;
+      const clientY = "touches" in e ? (e as TouchEvent).touches[0].clientY : (e as MouseEvent).clientY;
+
+      previousMousePositionRef.current = { x: clientX, y: clientY };
+    };
+
+    const onPointerMove = (e: MouseEvent | TouchEvent) => {
+      if (!isDraggingRef.current || !planetGroupRef.current) return;
+
+      const store = usePlanetStarStore.getState();
+      if (store.state !== "IDLE") return;
+
+      lastInteractionTimeRef.current = Date.now();
+
+      const clientX = "touches" in e ? (e as TouchEvent).touches[0].clientX : (e as MouseEvent).clientX;
+      const clientY = "touches" in e ? (e as TouchEvent).touches[0].clientY : (e as MouseEvent).clientY;
+
+      const deltaX = clientX - previousMousePositionRef.current.x;
+      const deltaY = clientY - previousMousePositionRef.current.y;
+
+      // Rotate planet
+      planetGroupRef.current.rotation.y += deltaX * 0.005;
+      planetGroupRef.current.rotation.x += deltaY * 0.005;
+
+      previousMousePositionRef.current = { x: clientX, y: clientY };
+    };
+
+    const onPointerUp = () => {
+      isDraggingRef.current = false;
+      lastInteractionTimeRef.current = Date.now();
+    };
+
+    // Add listeners
+    const domElement = renderer.domElement;
+    domElement.addEventListener("mousedown", onPointerDown);
+    domElement.addEventListener("mousemove", onPointerMove);
+    domElement.addEventListener("mouseup", onPointerUp);
+    domElement.addEventListener("mouseleave", onPointerUp);
+
+    domElement.addEventListener("touchstart", onPointerDown);
+    domElement.addEventListener("touchmove", onPointerMove);
+    domElement.addEventListener("touchend", onPointerUp);
+
     // Lights
     // 添加环境光 / Add Ambient Light
     scene.add(new THREE.AmbientLight(0xffffff, 0.6));
     // 添加点光源 / Add Point Light
-    const pl = new THREE.PointLight(0x1dd1a1, 1, 2000);
+    const pl = new THREE.PointLight(0x177cb0, 1, 2000);
     pl.position.set(500, 500, 500);
     scene.add(pl);
 
@@ -107,13 +185,13 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     planetGroup.add(
       new THREE.Mesh(
         coreGeo,
-        new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.05, side: THREE.BackSide })
+        new THREE.MeshBasicMaterial({ color: 0x1a202c, transparent: true, opacity: 0.05, side: THREE.BackSide })
       )
     );
     planetGroup.add(
       new THREE.Mesh(
         coreGeo,
-        new THREE.MeshBasicMaterial({ color: 0x4834d4, wireframe: true, transparent: true, opacity: 0.2 })
+        new THREE.MeshBasicMaterial({ color: 0x177cb0, wireframe: true, transparent: true, opacity: 0.2 })
       )
     );
 
@@ -161,7 +239,17 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
         // 旋转星球组 / Rotate Planet Group
         if (currentState !== "RESULT" && planetGroupRef.current) {
-          planetGroupRef.current.rotation.y -= currentSpinSpeed;
+          if (currentState === "SPINNING") {
+            planetGroupRef.current.rotation.y -= currentSpinSpeed;
+          } else if (currentState === "IDLE") {
+            const now = Date.now();
+            const shouldRotate =
+              !currentConfig.allowInteraction ||
+              (!isDraggingRef.current && now - lastInteractionTimeRef.current > 3000);
+            if (shouldRotate) {
+              planetGroupRef.current.rotation.y -= currentSpinSpeed;
+            }
+          }
         }
 
         // Particle Animation
@@ -192,6 +280,16 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
 
     return () => {
       window.removeEventListener("resize", onResize);
+
+      domElement.removeEventListener("mousedown", onPointerDown);
+      domElement.removeEventListener("mousemove", onPointerMove);
+      domElement.removeEventListener("mouseup", onPointerUp);
+      domElement.removeEventListener("mouseleave", onPointerUp);
+
+      domElement.removeEventListener("touchstart", onPointerDown);
+      domElement.removeEventListener("touchmove", onPointerMove);
+      domElement.removeEventListener("touchend", onPointerUp);
+
       if (animRef.current) cancelAnimationFrame(animRef.current);
       if (containerRef.current && renderer.domElement) {
         containerRef.current.removeChild(renderer.domElement);
@@ -199,6 +297,14 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       renderer.dispose();
     };
   }, [config.showTools]); // Run when showTools changes
+
+  // Update fog color when background color changes
+  useEffect(() => {
+    if (sceneRef.current && sceneRef.current.fog && config.backgroundColor) {
+      // @ts-ignore
+      sceneRef.current.fog.color.set(config.backgroundColor);
+    }
+  }, [config.backgroundColor]);
 
   // 2. 监听配置变化：重建粒子 / Watch Config: Rebuild Particles
   useEffect(() => {
@@ -342,11 +448,16 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
       colors = [],
       sizes = [],
       vels = [];
-    const theme = [new THREE.Color(0xff6b6b), new THREE.Color(0x1dd1a1), new THREE.Color(0xffd700)];
+    const theme = [
+      new THREE.Color("#DE2910"), // 中国红
+      new THREE.Color("#104E8B"), // 深蓝色
+      new THREE.Color("#FFC125"), // 金色
+      new THREE.Color("#C0C0C0") // 银色
+    ];
 
     for (let i = 0; i < count; i++) {
       pos.push((Math.random() - 0.5) * 4000, (Math.random() - 0.5) * 4000, (Math.random() - 0.5) * 1000);
-      const c = theme[Math.floor(Math.random() * 3)];
+      const c = theme[Math.floor(Math.random() * theme.length)];
       colors.push(c.r, c.g, c.b);
       sizes.push(Math.random() * 8 + 4);
       vels.push((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5, 0);

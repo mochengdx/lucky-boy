@@ -2,17 +2,14 @@ import React from "react";
 import { usePlanetStarStore } from "../usePlanetStarStore";
 import { BgmPlayer } from "./BgmPlayer";
 
-const AMBIENT_IMAGE_URL =
-  "https://mdn.alipayobjects.com/chain_myent/afts/img/RQeuT7PTtzMAAAAASSAAAAgAevN2AQBr/original";
-
 export const TopInfo: React.FC = () => {
   const { state, config } = usePlanetStarStore();
-  const { text } = config;
+  const { text, atmosphereUrl } = config;
 
   return (
     <div className="flex justify-between items-start pointer-events-auto w-full gap-3 md:gap-6">
-      <div className="bg-[#111827] rounded-xl p-3 md:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.5)] text-white border border-white/10 backdrop-blur-md flex-1 min-w-0 max-w-fit">
-        <h1 className="text-xl md:text-3xl font-black mb-1 bg-clip-text text-transparent bg-gradient-to-r from-[#1dd1a1] via-[#a685e6] to-[#ff6b6b] tracking-wide truncate">
+      <div className="bg-planet-panel rounded-xl p-3 md:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.5)] text-white border border-white/10 backdrop-blur-md flex-1 min-w-0 max-w-fit">
+        <h1 className="text-xl md:text-3xl font-black mb-1 bg-clip-text text-transparent bg-gradient-to-r from-planet-primary via-planet-secondary to-planet-accent tracking-wide truncate">
           {text.title}
         </h1>
         <div className="mt-2 flex items-center gap-2">
@@ -44,12 +41,14 @@ export const TopInfo: React.FC = () => {
         <div className="pt-1 md:pt-0 order-2 md:order-1">
           <BgmPlayer />
         </div>
-        <img
-          src={AMBIENT_IMAGE_URL}
-          alt="氛围装饰"
-          loading="lazy"
-          className="w-20 md:w-28 lg:w-32 object-contain pointer-events-none select-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)] order-1 md:order-2"
-        />
+        {atmosphereUrl && (
+          <img
+            src={atmosphereUrl}
+            alt="氛围装饰"
+            loading="lazy"
+            className="w-20 md:w-28 lg:w-32 object-contain pointer-events-none select-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)] order-1 md:order-2"
+          />
+        )}
       </div>
     </div>
   );
