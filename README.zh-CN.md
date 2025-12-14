@@ -21,7 +21,7 @@
 
 | 包名                       | 描述                                   |
 | -------------------------- | -------------------------------------- |
-| `@lucky-boy/lottery`       | 核心共享 UI 组件、类型定义和工具函数。 |
+| `@lucky-boy/lottery-ui`    | 核心共享 UI 组件、类型定义和工具函数。 |
 | `@lucky-boy/lottery-mars`  | 3D 星球可视化组件。                    |
 | `@lucky-boy/lottery-helix` | 3D 螺旋可视化组件。                    |
 | `@lucky-boy/lottery-grid`  | 矩阵可视化组件。                       |

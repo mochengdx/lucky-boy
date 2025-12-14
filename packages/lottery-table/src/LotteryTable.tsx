@@ -1,4 +1,4 @@
-import { ControlBar, ResultModal, SettingSlider, SettingsModal, TopInfo } from "@lucky-boy/lottery";
+import { ControlBar, ResultModal, SettingSlider, SettingsModal, TopInfo } from "@lucky-boy/lottery-ui";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import type { LotteryTableConfig, User } from "./types";

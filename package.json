@@ -15,12 +15,13 @@
     "build:lottery-helix": "pnpm --filter @lucky-boy/lottery-helix build",
     "build:lottery-grid": "pnpm --filter @lucky-boy/lottery-grid build",
     "build:lottery-table": "pnpm --filter @lucky-boy/lottery-table build",
-    "build:lottery": "pnpm --filter @lucky-boy/lottery build",
+    "build:lottery-ui": "pnpm --filter @lucky-boy/lottery-ui build",
     "test": "pnpm -w -r test",
     "lint": "eslint packages apps --ext .js,.ts,.tsx",
     "lint:fix": "eslint packages apps --ext .js,.ts,.tsx --fix",
     "prepare": "husky install",
-    "clean": "pnpm -w run clean"
+    "clean": "pnpm -w run clean",
+    "release": "changeset publish"
   },
   "keywords": [
     "3D",

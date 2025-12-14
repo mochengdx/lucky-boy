@@ -1,4 +1,4 @@
-import { ControlBar, ResultModal, SettingsModal, TopInfo } from "@lucky-boy/lottery";
+import { ControlBar, ResultModal, SettingsModal, TopInfo } from "@lucky-boy/lottery-ui";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { LotteryHelixConfig, User } from "./types";
 import { useLotteryHelixScene } from "./useLotteryHelixScene";
