@@ -163,7 +163,7 @@ export default function LotteryPlanet() {
           <ControlBar
             onStart={handleStart}
             onPauseToggle={() => {
-              state === "SPINNING" ? setState("PAUSED") : setState("SPINNING");
+              setState(state === "SPINNING" ? "PAUSED" : "SPINNING");
             }}
             onStop={handleStop}
             onResetView={handleResetView}

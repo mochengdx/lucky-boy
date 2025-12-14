@@ -299,7 +299,7 @@ export function usePlanetStarScene(containerRef: React.RefObject<HTMLDivElement 
     ctx.strokeStyle = theme.border;
     ctx.lineWidth = 4;
     ctx.beginPath();
-    // @ts-ignore
+    // @ts-expect-error: ignore type error
     if (ctx.roundRect) ctx.roundRect(5, 5, 246, 130, 15);
     else ctx.rect(5, 5, 246, 130); // Fallback
     ctx.fill();

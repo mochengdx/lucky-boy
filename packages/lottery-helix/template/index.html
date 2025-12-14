@@ -1,0 +1,565 @@
+<!doctype html>
+<html>
+  <head>
+    <title>3D Helix Lottery - Ultimate Effects</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <style>
+      body {
+        margin: 0;
+        background-color: #050505;
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
+
+      /* 容器样式：用于添加滤镜动画 */
+      #container {
+        transition: filter 0.1s;
+      }
+
+      /* 卡片样式 */
+      .element {
+        width: 140px;
+        height: 180px;
+        box-shadow: 0px 0px 12px rgba(0, 255, 255, 0.5);
+        border: 1px solid rgba(127, 255, 255, 0.25);
+        background-color: rgba(0, 127, 127, 0.3);
+        text-align: center;
+        cursor: default;
+        transition:
+          background-color 0.5s,
+          box-shadow 0.5s;
+        /* 只要不涉及 transform 的 transition 都可以保留 */
+      }
+      .element:hover {
+        box-shadow: 0px 0px 20px rgba(0, 255, 255, 0.75);
+        border: 1px solid rgba(127, 255, 255, 0.75);
+      }
+
+      /* 中奖高亮样式 */
+      .element.winner {
+        background-color: rgba(255, 69, 0, 0.9) !important; /* 橙红色 */
+        box-shadow: 0px 0px 50px rgba(255, 69, 0, 1);
+        border: 3px solid white;
+        z-index: 9999;
+      }
+
+      /* 脉冲闪烁动画类 */
+      .flash-border {
+        animation: pulse-border 1s ease-out;
+      }
+
+      @keyframes pulse-border {
+        0% {
+          border-color: rgba(255, 255, 255, 1);
+          box-shadow:
+            0 0 50px rgba(255, 255, 255, 0.8),
+            inset 0 0 20px rgba(255, 255, 255, 0.5);
+          background-color: rgba(0, 255, 255, 0.8);
+        }
+        100% {
+          border-color: rgba(127, 255, 255, 0.25);
+          box-shadow: 0px 0px 12px rgba(0, 255, 255, 0.5);
+          background-color: rgba(0, 127, 127, 0.3);
+        }
+      }
+
+      .uid {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 12px;
+        color: rgba(127, 255, 255, 0.75);
+      }
+      .avatar {
+        margin-top: 30px;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 2px solid rgba(127, 255, 255, 0.75);
+        object-fit: cover;
+        background: #000;
+      }
+      .name {
+        position: absolute;
+        bottom: 20px;
+        width: 100%;
+        font-size: 18px;
+        font-weight: bold;
+        color: rgba(255, 255, 255, 0.9);
+        text-shadow: 0 0 5px #000;
+      }
+
+      /* 底部控制栏 */
+      #menu {
+        position: absolute;
+        bottom: 50px;
+        width: 100%;
+        text-align: center;
+        z-index: 100;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      button {
+        color: rgba(127, 255, 255, 0.75);
+        background: rgba(0, 0, 0, 0.5);
+        outline: 1px solid rgba(127, 255, 255, 0.75);
+        border: 0px;
+        padding: 10px 25px;
+        font-size: 16px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 4px;
+        transition: all 0.3s;
+      }
+      button:hover {
+        background-color: rgba(0, 255, 255, 0.5);
+        color: #fff;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+      }
+      button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+      button.active {
+        background-color: rgba(0, 255, 255, 0.3);
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+      }
+
+      .divider {
+        width: 1px;
+        background: rgba(127, 255, 255, 0.3);
+        margin: 0 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container"></div>
+    <div id="menu">
+      <button id="tableBtn">▦ 矩阵</button>
+      <button id="sphereBtn">● 球体</button>
+      <button id="helixBtn">🧬 螺旋</button>
+      <div class="divider"></div>
+      <button id="shuffleBtn">💣 爆炸洗牌</button>
+      <button id="lotteryBtn">🏆 开始抽奖</button>
+      <button id="resetBtn">↺ 重置视角</button>
+    </div>
+
+    <!-- 引入 Three.js 和 相关库 -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import * as THREE from "three";
+      import TWEEN from "three/addons/libs/tween.module.min.js";
+      import { TrackballControls } from "three/addons/controls/TrackballControls.js";
+      import { CSS3DRenderer, CSS3DObject } from "three/addons/renderers/CSS3DRenderer.js";
+
+      // --- 音效控制器 (Web Audio API) ---
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      function playBoomSound() {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        // 频率从低音迅速下降
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+        // 音量迅速衰减
+        gain.gain.setValueAtTime(1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.5);
+      }
+
+      function playWhooshSound() {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        // 创建白噪音 buffer
+        const bufferSize = audioCtx.sampleRate * 1.5; // 1.5秒
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        // 滤波器模拟风声扫过
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 1;
+
+        const gain = audioCtx.createGain();
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        // 频率扫描
+        filter.frequency.setValueAtTime(200, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(2000, audioCtx.currentTime + 0.8);
+        filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 1.5);
+
+        // 音量包络
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.5);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.5);
+
+        noise.start(audioCtx.currentTime);
+      }
+      // ----------------------------------
+
+      // --- 全局变量 ---
+      const userList = [];
+      let camera, scene, renderer, controls;
+      const objects = [];
+      const targets = { table: [], sphere: [], helix: [] };
+      let isAnimating = false;
+      let currentShape = "helix"; // 记录当前形状
+
+      // --- 1. 生成模拟数据 ---
+      // 增加数据量以更好地展示球体效果
+      for (let i = 0; i < 180; i++) {
+        userList.push({
+          uid: `${1000 + i}`,
+          name: `Member ${i}`,
+          avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=user${i}&backgroundColor=b6e3f4`
+        });
+      }
+
+      init();
+      animate();
+
+      function init() {
+        camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 10000);
+        camera.position.z = 2500;
+        camera.position.y = 200;
+
+        scene = new THREE.Scene();
+
+        // --- 2. 创建 CSS3D 对象 ---
+        for (let i = 0; i < userList.length; i++) {
+          const user = userList[i];
+          const element = document.createElement("div");
+          element.className = "element";
+          element.style.backgroundColor = "rgba(0,127,127," + (Math.random() * 0.5 + 0.25) + ")";
+
+          const uidDiv = document.createElement("div");
+          uidDiv.className = "uid";
+          uidDiv.textContent = user.uid;
+          element.appendChild(uidDiv);
+
+          const img = document.createElement("img");
+          img.className = "avatar";
+          img.src = user.avatar;
+          img.onerror = function () {
+            this.src = "https://placehold.co/80x80?text=User";
+          };
+          element.appendChild(img);
+
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "name";
+          nameDiv.textContent = user.name;
+          element.appendChild(nameDiv);
+
+          const object = new CSS3DObject(element);
+          // 初始位置随机
+          object.position.x = Math.random() * 4000 - 2000;
+          object.position.y = Math.random() * 4000 - 2000;
+          object.position.z = Math.random() * 4000 - 2000;
+          scene.add(object);
+          objects.push(object);
+        }
+
+        // --- 3.1 计算 Table (矩阵/表格) 坐标 ---
+        for (let i = 0; i < objects.length; i++) {
+          const object = new THREE.Object3D();
+          // 每行10个
+          object.position.x = (i % 10) * 160 - 700;
+          object.position.y = -(Math.floor(i / 10) * 200) + 1500;
+          object.position.z = 0;
+          targets.table.push(object);
+        }
+
+        // --- 3.2 计算 Sphere (球体) 坐标 ---
+        const vector = new THREE.Vector3();
+        for (let i = 0, l = objects.length; i < l; i++) {
+          const phi = Math.acos(-1 + (2 * i) / l);
+          const theta = Math.sqrt(l * Math.PI) * phi;
+          const object = new THREE.Object3D();
+
+          object.position.setFromSphericalCoords(900, phi, theta);
+
+          // 让卡片朝向球心
+          vector.copy(object.position).multiplyScalar(2);
+          object.lookAt(vector);
+
+          targets.sphere.push(object);
+        }
+
+        // --- 3.3 计算 Helix (螺旋) 坐标 ---
+        for (let i = 0, l = objects.length; i < l; i++) {
+          const theta = i * 0.175 + Math.PI;
+          const y = -(i * 8) + 600;
+          const object = new THREE.Object3D();
+          object.position.setFromCylindricalCoords(900, theta, y);
+          vector.x = object.position.x * 2;
+          vector.y = object.position.y;
+          vector.z = object.position.z * 2;
+          object.lookAt(vector);
+          targets.helix.push(object);
+        }
+
+        renderer = new CSS3DRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.domElement.id = "renderCanvas";
+        document.getElementById("container").appendChild(renderer.domElement);
+
+        controls = new TrackballControls(camera, renderer.domElement);
+        controls.rotateSpeed = 0.5;
+        controls.minDistance = 500;
+        controls.maxDistance = 6000;
+        controls.addEventListener("change", render);
+
+        // 初始展示螺旋
+        transform(targets.helix, 2000);
+
+        // 绑定事件
+        document.getElementById("tableBtn").addEventListener("click", () => switchShape("table"));
+        document.getElementById("sphereBtn").addEventListener("click", () => switchShape("sphere"));
+        document.getElementById("helixBtn").addEventListener("click", () => switchShape("helix"));
+
+        document.getElementById("shuffleBtn").addEventListener("click", explodeAndShuffle);
+        document.getElementById("lotteryBtn").addEventListener("click", startLottery);
+        document.getElementById("resetBtn").addEventListener("click", resetView);
+
+        window.addEventListener("resize", onWindowResize);
+      }
+
+      // --- 形状切换逻辑 ---
+      function switchShape(shape) {
+        if (isAnimating) return;
+        currentShape = shape;
+        transform(targets[shape], 2000);
+
+        // 播放切换音效 (轻微的 Whoosh)
+        playWhooshSound();
+      }
+
+      // --- 核心特效：爆炸洗牌 (升级版) ---
+      function explodeAndShuffle() {
+        if (isAnimating) return;
+        isAnimating = true;
+        toggleButtons(false);
+
+        playBoomSound();
+
+        // 视觉模糊
+        const canvas = document.getElementById("renderCanvas");
+        canvas.style.transition = "filter 0.1s ease-out";
+        canvas.style.filter = "blur(6px)";
+
+        setTimeout(() => {
+          canvas.style.transition = "filter 1.5s ease-out";
+          canvas.style.filter = "blur(0px)";
+        }, 800);
+
+        const duration = 1000;
+        TWEEN.removeAll();
+
+        // 爆炸逻辑
+        for (let i = 0; i < objects.length; i++) {
+          const object = objects[i];
+          const targetX = Math.random() * 6000 - 3000;
+          const targetY = Math.random() * 6000 - 3000;
+          const targetZ = Math.random() * 6000 - 3000;
+          const rotX = Math.random() * 2 * Math.PI;
+          const rotY = Math.random() * 2 * Math.PI;
+          const rotZ = Math.random() * 2 * Math.PI;
+
+          new TWEEN.Tween(object.position)
+            .to({ x: targetX, y: targetY, z: targetZ }, Math.random() * duration + duration)
+            .easing(TWEEN.Easing.Exponential.Out)
+            .start();
+
+          new TWEEN.Tween(object.rotation)
+            .to({ x: rotX, y: rotY, z: rotZ }, Math.random() * duration + duration)
+            .easing(TWEEN.Easing.Linear.None)
+            .start();
+        }
+
+        // 重组逻辑
+        setTimeout(() => {
+          playWhooshSound();
+
+          // 关键点：洗牌后，回归到当前选中的形状 (currentShape)
+          transform(targets[currentShape], 2000, () => {});
+
+          setTimeout(() => {
+            const elements = document.getElementsByClassName("element");
+            for (let i = 0; i < elements.length; i++) {
+              elements[i].classList.remove("flash-border");
+              void elements[i].offsetWidth;
+              elements[i].classList.add("flash-border");
+            }
+
+            isAnimating = false;
+            toggleButtons(true);
+          }, 2200);
+        }, 1500);
+      }
+
+      function transform(targets, duration, callback) {
+        TWEEN.removeAll();
+
+        for (let i = 0; i < objects.length; i++) {
+          const object = objects[i];
+          const target = targets[i];
+
+          new TWEEN.Tween(object.position)
+            .to(
+              { x: target.position.x, y: target.position.y, z: target.position.z },
+              Math.random() * duration + duration
+            )
+            .easing(TWEEN.Easing.Exponential.InOut)
+            .start();
+
+          new TWEEN.Tween(object.rotation)
+            .to(
+              { x: target.rotation.x, y: target.rotation.y, z: target.rotation.z },
+              Math.random() * duration + duration
+            )
+            .easing(TWEEN.Easing.Exponential.InOut)
+            .start();
+        }
+
+        new TWEEN.Tween(this)
+          .to({}, duration * 2)
+          .onUpdate(render)
+          .onComplete(callback || function () {})
+          .start();
+      }
+
+      function startLottery() {
+        if (isAnimating) return;
+        isAnimating = true;
+        toggleButtons(false);
+
+        document.querySelectorAll(".winner").forEach((el) => el.classList.remove("winner"));
+
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const spinDuration = 3000;
+        // 绕着 Y 轴旋转相机
+        // 计算当前半径
+        const radius = Math.sqrt(camera.position.x ** 2 + camera.position.z ** 2);
+        // 当前角度
+        const currentTheta = Math.atan2(camera.position.x, camera.position.z);
+
+        new TWEEN.Tween({ theta: currentTheta })
+          .to({ theta: currentTheta + Math.PI * 5 }, spinDuration)
+          .easing(TWEEN.Easing.Cubic.InOut)
+          .onUpdate((obj) => {
+            camera.position.x = radius * Math.sin(obj.theta);
+            camera.position.z = radius * Math.cos(obj.theta);
+            camera.lookAt(scene.position);
+          })
+          .onComplete(() => {
+            pickWinner();
+          })
+          .start();
+      }
+
+      function pickWinner() {
+        playBoomSound();
+
+        const winnerIndex = Math.floor(Math.random() * objects.length);
+        const winnerObj = objects[winnerIndex];
+        // 关键：中奖特写时，目标位置取自当前形态
+        const winnerTarget = targets[currentShape][winnerIndex];
+
+        winnerObj.element.classList.add("winner");
+
+        // 稍微拉远一点，避免贴脸上
+        const targetPos = {
+          x: winnerTarget.position.x * 1.4,
+          y: winnerTarget.position.y,
+          z: winnerTarget.position.z * 1.4
+        };
+
+        // 如果是矩阵模式，y轴可能需要特别处理，但简单起见直接乘系数通常可行
+        if (currentShape === "table") {
+          targetPos.z = 800; // 矩阵是平面的，所以给一个固定的z深度
+          targetPos.x = winnerTarget.position.x;
+          targetPos.y = winnerTarget.position.y;
+        }
+
+        new TWEEN.Tween(camera.position)
+          .to(targetPos, 1500)
+          .easing(TWEEN.Easing.Exponential.Out)
+          .onUpdate(() => {
+            camera.lookAt(winnerObj.position);
+          })
+          .onComplete(() => {
+            isAnimating = false;
+            toggleButtons(true);
+          })
+          .start();
+      }
+
+      function resetView() {
+        if (isAnimating) return;
+        document.querySelectorAll(".winner").forEach((el) => el.classList.remove("winner"));
+
+        new TWEEN.Tween(camera.position)
+          .to({ x: 0, y: 200, z: 2500 }, 1500)
+          .easing(TWEEN.Easing.Cubic.Out)
+          .onUpdate(() => {
+            camera.lookAt(scene.position);
+          })
+          .start();
+      }
+
+      function toggleButtons(enable) {
+        const btns = document.querySelectorAll("button");
+        btns.forEach((b) => (b.disabled = !enable));
+      }
+
+      function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        render();
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        TWEEN.update();
+        controls.update();
+      }
+
+      function render() {
+        renderer.render(scene, camera);
+      }
+    </script>
+  </body>
+</html>

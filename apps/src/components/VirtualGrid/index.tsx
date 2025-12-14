@@ -67,7 +67,7 @@ export const VirtualGrid = forwardRef<any, VirtualGridProps>((props, ref) => {
     dataActions,
     columnCount = 2,
     columnWidth = "auto",
-    rowHeight = "auto",
+    // rowHeight = "auto",
     overscanRowCount = 10,
     renderItem,
     emptyComponent = <EmptyBlock />,

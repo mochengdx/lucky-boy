@@ -1,6 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}", "../packages/planet-star/src/**/*.{ts,tsx,js,jsx}"],
+  content: [
+    "./index.html",
+    "./src/**/*.{ts,tsx,js,jsx}",
+    "../packages/lottery-mars/src/**/*.{ts,tsx,js,jsx}",
+    "../packages/lottery-helix/src/**/*.{ts,tsx,js,jsx}",
+    "../packages/lottery-grid/src/**/*.{ts,tsx,js,jsx}",
+    "../packages/lottery/src/**/*.{ts,tsx,js,jsx}"
+  ],
   theme: {
     extend: {
       colors: {

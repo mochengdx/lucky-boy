@@ -830,7 +830,7 @@ function FormBuilder({ user }) {
 
       if (field.type === "array" && field.subFields) {
         const subIds = new Set();
-        field.subFields.forEach((sub, subIdx) => {
+        field.subFields.forEach((sub) => {
           if (!sub.id || !sub.id.trim()) errors.push(`"${field.title}" 的子项 Key 不能为空`);
           else if (subIds.has(sub.id)) errors.push(`"${field.title}" 内部重复 Key: "${sub.id}"`);
           else subIds.add(sub.id);
@@ -1362,7 +1362,9 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
             newErrors[path] = field.errorMessage || "格式不正确";
             isValid = false;
           }
-        } catch (e) {}
+        } catch {
+          // ignore
+        }
       }
       if (field.type === "array" && Array.isArray(value)) {
         value.forEach((item, index) => {
@@ -1396,7 +1398,7 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
         uid: user.uid
       });
       setSubmitted(true);
-    } catch (e) {
+    } catch {
       alert("提交失败");
     }
     setSubmitting(false);
@@ -1694,7 +1696,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
             ))}
         </div>
       );
-    case "checkbox":
+    case "checkbox": {
       const currentVals = Array.isArray(value) ? value : [];
       const toggleCheck = (optVal) => {
         if (currentVals.includes(optVal)) onChange(currentVals.filter((v) => v !== optVal));
@@ -1721,6 +1723,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
             ))}
         </div>
       );
+    }
     case "switch":
       return (
         <button
@@ -1759,7 +1762,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
           ))}
         </div>
       );
-    case "array":
+    case "array": {
       const items = Array.isArray(value) ? value : [];
       return (
         <div className="space-y-3">
@@ -1820,6 +1823,7 @@ function DynamicInput({ field, value, onChange, path, errors }) {
           </button>
         </div>
       );
+    }
     default:
       return (
         <div className="relative">

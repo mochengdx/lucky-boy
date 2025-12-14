@@ -19,7 +19,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
   const animRef = useRef<number | null>(null);
   const spinSpeedRef = useRef<number>(0);
 
-  const { users, setUsers, setWinner, selectWinners, getCachedTexture, setCachedTexture } = useLotteryStore();
+  const { users, setUsers, selectWinners, getCachedTexture, setCachedTexture } = useLotteryStore();
 
   // initialize users if empty
   useEffect(() => {
@@ -185,7 +185,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
     // clear existing cards
     cardsRef.current.forEach((c) => {
       c.geometry.dispose();
-      // @ts-ignore
+      // @ts-expect-error: ignore type error
       if (c.material && (c.material as any).map) (c.material as any).map.dispose();
     });
     cardsRef.current = [];
@@ -207,7 +207,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
       card.position.copy(position);
       card.lookAt(0, 0, 0);
       // store user data
-      // @ts-ignore
+      // @ts-expect-error: ignore type error
       card.userData = { id: user.id, data: user, originalPos: position.clone() };
       planetGroup.add(card);
       cardsRef.current.push(card);
@@ -263,7 +263,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
       glow.position.z = -1;
       card.add(glow);
       (TWEEN as any).Tween(glowMat).to({ opacity: 0.6 }, 500).yoyo(true).repeat(5).start();
-    } catch (e) {
+    } catch {
       // ignore if geometry creation fails in test environment
     }
 

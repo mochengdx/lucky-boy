@@ -249,7 +249,7 @@ export function usePlanetMapScene(containerRef: { current: HTMLDivElement | null
         const card = new THREE.Mesh(geometry, material);
         card.position.copy(position);
         card.lookAt(0, 0, 0);
-        // @ts-ignore
+        // @ts-expect-error: ignore type error
         card.userData = { id: user.id, data: user, originalPos: position.clone() };
 
         planetGroupRef.current?.add(card);
@@ -269,9 +269,9 @@ export function usePlanetMapScene(containerRef: { current: HTMLDivElement | null
         mat.map = texture;
         mat.needsUpdate = true;
 
-        // @ts-ignore
+        // @ts-expect-error: ignore type error
         card.userData.data = user;
-        // @ts-ignore
+        // @ts-expect-error: ignore type error
         card.userData.id = user.id;
       });
     }
@@ -284,7 +284,7 @@ export function usePlanetMapScene(containerRef: { current: HTMLDivElement | null
     // Pick random winner from visible cards
     const winnerIndex = Math.floor(Math.random() * cardsRef.current.length);
     const winnerCard = cardsRef.current[winnerIndex];
-    // @ts-ignore
+    // @ts-expect-error: ignore type error
     const winnerData = winnerCard.userData.data;
     const winnerPos = winnerCard.position.clone();
 

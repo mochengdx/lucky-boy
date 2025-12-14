@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 import { create } from "zustand";
 
 // 用户数据接口 / User Data Interface
