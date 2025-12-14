@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { LotteryTableConfig, LotteryTableStoreState } from "./types";
+import type { LotteryTableConfig, LotteryTableStoreState } from "./types";
 
 export const FALLBACK_LOTTERY_TABLE_CONFIG: LotteryTableConfig = {
   text: {

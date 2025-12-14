@@ -1,5 +1,5 @@
-import React from "react";
-import { BaseLotteryConfig, LotteryState } from "../types";
+import type React from "react";
+import type { BaseLotteryConfig, LotteryState } from "../types";
 import { BgmPlayer } from "./BgmPlayer";
 
 interface TopInfoProps {

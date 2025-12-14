@@ -5,6 +5,7 @@ module.exports = {
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
     "plugin:react/recommended",
+    "plugin:react/jsx-runtime",
     "plugin:react-hooks/recommended",
     "plugin:prettier/recommended"
   ],
@@ -51,14 +52,20 @@ module.exports = {
     {
       files: ["**/*.ts", "**/*.tsx"],
       parserOptions: {
-        project: ["./tsconfig.json", "./packages/*/tsconfig.json", "./apps/tsconfig.app.json"],
+        project: [
+          "./tsconfig.json",
+          "./packages/*/tsconfig.json",
+          "./apps/tsconfig.app.json",
+          "./apps/tsconfig.node.json"
+        ],
         tsconfigRootDir: __dirname
       }
     },
     {
       files: ["**/*.js"],
       rules: {
-        "@typescript-eslint/no-var-requires": "off"
+        "@typescript-eslint/no-var-requires": "off",
+        "@typescript-eslint/no-require-imports": "off"
       }
     }
   ]

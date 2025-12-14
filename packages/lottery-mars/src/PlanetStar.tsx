@@ -130,7 +130,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   const overridesForMerge = useMemo(() => configOverrides as Partial<PlanetStarConfig>, [configOverridesKey]);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, allUsers } =
+  const { state, setState, setAllUsers, setVisibleUsers, currentWinner, config, setConfig, updateConfig, allUsers } =
     usePlanetStarStore();
   const { stopLottery, resetView } = usePlanetStarScene(containerRef);
 
@@ -441,12 +441,6 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     }
   };
 
-  // 保存设置 / Save Settings
-  const handleSaveSettings = () => {
-    localStorage.setItem("lotteryConfig_v3", JSON.stringify(config));
-    setShowSettings(false);
-  };
-
   // 截图 / Screenshot
   // Captures the current canvas state as an image and triggers download.
   // 捕获当前 Canvas 状态为图片并触发下载。
@@ -470,10 +464,19 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     if (!canvas) return;
 
     try {
-      // @ts-ignore
+      // @ts-expect-error: captureStream is not in TS lib
       // Capture stream at 30 FPS / 以 30 FPS 捕获流
       const stream = canvas.captureStream(30); // 30 FPS
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+      const mimeTypes = ["video/webm;codecs=vp9", "video/webm", "video/mp4"];
+      const mimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+
+      if (!mimeType) {
+        console.error("No supported mime type found for MediaRecorder");
+        alert("当前浏览器不支持录屏功能");
+        return;
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
 
       mediaRecorderRef.current = mediaRecorder;
       recordedChunksRef.current = [];
@@ -487,11 +490,12 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
 
       // Handle stop event to save file / 处理停止事件以保存文件
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `planet-star-record-${Date.now()}.webm`;
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        link.download = `planet-star-record-${Date.now()}.${ext}`;
         link.click();
         URL.revokeObjectURL(url);
       };
@@ -555,15 +559,13 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
           onPause={handlePause}
           onResume={() => handleStart(false)}
           onStop={handleStop}
-          onReset={handleResetView}
+          onResetView={handleResetView}
           onToggleFullscreen={toggleFullScreen}
           onOpenSettings={() => setShowSettings(true)}
           onToggleControls={() => setAreControlsVisible(!areControlsVisible)}
           onScreenshot={handleScreenshot}
-          onToggleRecord={() => {
-            if (isRecording) handleStopRecord();
-            else handleStartRecord();
-          }}
+          onStartRecord={handleStartRecord}
+          onStopRecord={handleStopRecord}
           isRecording={isRecording}
           showTools={config.showTools}
           showHelper={config.showHelper}
@@ -632,3 +634,5 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
     </div>
   );
 });
+
+PlanetStar.displayName = "PlanetStar";

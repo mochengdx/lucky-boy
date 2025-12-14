@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { LotteryTextConfig, User } from "../types";
 
 interface ResultModalProps {
@@ -19,7 +19,6 @@ export const ResultModal: React.FC<ResultModalProps> = ({
   showResultAutoButton,
   showResultNextButton,
   onClose,
-  onAutoStart,
   onNext
 }) => {
   const hasActionButtons = showResultAutoButton || showResultNextButton;

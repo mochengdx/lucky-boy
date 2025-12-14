@@ -28,7 +28,7 @@ export class AudioController {
 
       osc.start(t);
       osc.stop(t + 0.05);
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }
@@ -54,7 +54,7 @@ export class AudioController {
 
       osc.start(t);
       osc.stop(t + 0.5);
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }

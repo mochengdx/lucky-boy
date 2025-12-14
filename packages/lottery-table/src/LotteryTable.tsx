@@ -1,6 +1,7 @@
 import { ControlBar, ResultModal, SettingSlider, SettingsModal, TopInfo } from "@lucky-boy/lottery";
-import React, { useEffect, useRef, useState } from "react";
-import { LotteryTableConfig, User } from "./types";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
+import type { LotteryTableConfig, User } from "./types";
 import { useLotteryTableScene } from "./useLotteryTableScene";
 import { FALLBACK_LOTTERY_TABLE_CONFIG, useLotteryTableStore } from "./useLotteryTableStore";
 
@@ -63,9 +64,11 @@ export const LotteryTable: React.FC<LotteryTableProps> = ({ users, config: propC
       setState("PAUSED");
       // For marquee, we might just keep the loop running but not picking new randoms?
       // Or just stop the loop.
-      // Since useLotteryTableScene doesn't support pause explicitly yet (it has stopSpin),
+      // Since useLotteryTableScene doesn't support pause explicitly yet
+      // (it has stopSpin),
       // we might need to implement pause in scene.
-      // For now, let's just assume pause is not fully supported in scene or just does nothing visually but changes state.
+      // For now, let's just assume pause is not fully supported in scene
+      // or just does nothing visually but changes state.
       // Actually, let's just call stopSpin without callback? No, that picks a winner.
       // Let's just leave it as state change for now.
     } else if (state === "PAUSED") {

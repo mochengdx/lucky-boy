@@ -92,7 +92,7 @@ export interface LotteryGridRef {
 }
 
 export interface LotteryGridProps extends Partial<LotteryGridConfig> {
-  defaultConfig?: LotteryGridConfig;
+  defaultConfig?: Partial<LotteryGridConfig>;
   users?: User[];
   demoUsers?: User[];
   showBottomControls?: boolean;
@@ -100,14 +100,7 @@ export interface LotteryGridProps extends Partial<LotteryGridConfig> {
 }
 
 export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, ref) => {
-  const {
-    users,
-    demoUsers,
-    configUrl,
-    showBottomControls = true,
-    defaultConfig: customDefaultConfig,
-    ...configOverrides
-  } = props;
+  const { users, demoUsers, configUrl, defaultConfig: customDefaultConfig, ...configOverrides } = props;
   const configOverridesKey = useMemo(() => JSON.stringify(configOverrides), [configOverrides]);
   const overridesForMerge = useMemo(() => configOverrides as Partial<LotteryGridConfig>, [configOverridesKey]);
 
@@ -339,20 +332,30 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
     const canvas = containerRef.current?.querySelector("canvas");
     if (!canvas) return;
     try {
-      // @ts-ignore
       const stream = canvas.captureStream(30);
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+
+      const mimeTypes = ["video/webm;codecs=vp9", "video/webm", "video/mp4"];
+      const mimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+
+      if (!mimeType) {
+        console.error("No supported mime type found for MediaRecorder");
+        alert("当前浏览器不支持录屏功能");
+        return;
+      }
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
       mediaRecorderRef.current = mediaRecorder;
       recordedChunksRef.current = [];
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) recordedChunksRef.current.push(event.data);
       };
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `lottery-grid-record-${Date.now()}.webm`;
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        link.download = `lottery-grid-record-${Date.now()}.${ext}`;
         link.click();
         URL.revokeObjectURL(url);
       };
@@ -473,3 +476,5 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
     </div>
   );
 });
+
+LotteryGrid.displayName = "LotteryGrid";

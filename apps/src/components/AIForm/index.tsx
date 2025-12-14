@@ -1393,7 +1393,7 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
             newErrors[path] = errorMsg || "格式不正确";
             isValid = false;
           }
-        } catch (_e) {
+        } catch {
           // ignore
         }
       }
@@ -1429,7 +1429,7 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
         uid: user.uid
       });
       setSubmitted(true);
-    } catch (e) {
+    } catch {
       alert("提交失败");
     }
     setSubmitting(false);

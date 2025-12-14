@@ -1,14 +1,12 @@
-import { BaseLotteryConfig, LotteryState, User } from "@lucky-boy/lottery";
-import * as THREE from "three";
+import type { BaseLotteryConfig, LotteryState, LotteryTextConfig, User } from "@lucky-boy/lottery";
+import type * as THREE from "three";
 
 export type { User };
 
 // 运行状态枚举 / State Enum
 export type PlanetStarState = LotteryState;
 
-export interface PlanetStarTextConfig extends BaseLotteryConfig["text"] {
-  // Add any extra text fields here if needed
-}
+export type PlanetStarTextConfig = LotteryTextConfig;
 
 // 配置接口 / Configuration Interface
 // Defines all customizable parameters for the lottery system.

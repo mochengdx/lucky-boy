@@ -1,5 +1,5 @@
-import { BaseLotteryConfig, LotteryState, LotteryTextConfig, User } from "@lucky-boy/lottery";
-import * as THREE from "three";
+import type { BaseLotteryConfig, LotteryState, LotteryTextConfig, User } from "@lucky-boy/lottery";
+import type * as THREE from "three";
 
 export type { User };
 

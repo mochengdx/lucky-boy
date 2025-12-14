@@ -19,7 +19,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
   const animRef = useRef<number | null>(null);
   const spinSpeedRef = useRef<number>(0);
 
-  const { users, setUsers, setWinner, selectWinners, getCachedTexture, setCachedTexture } = useLotteryStore();
+  const { users, setUsers, selectWinners, getCachedTexture, setCachedTexture } = useLotteryStore();
 
   // initialize users if empty
   useEffect(() => {
@@ -263,7 +263,7 @@ export function usePlanetScene(containerRef: { current: HTMLDivElement | null })
       glow.position.z = -1;
       card.add(glow);
       (TWEEN as any).Tween(glowMat).to({ opacity: 0.6 }, 500).yoyo(true).repeat(5).start();
-    } catch (e) {
+    } catch {
       // ignore if geometry creation fails in test environment
     }
 

@@ -830,7 +830,7 @@ function FormBuilder({ user }) {
 
       if (field.type === "array" && field.subFields) {
         const subIds = new Set();
-        field.subFields.forEach((sub, subIdx) => {
+        field.subFields.forEach((sub) => {
           if (!sub.id || !sub.id.trim()) errors.push(`"${field.title}" 的子项 Key 不能为空`);
           else if (subIds.has(sub.id)) errors.push(`"${field.title}" 内部重复 Key: "${sub.id}"`);
           else subIds.add(sub.id);
@@ -1362,7 +1362,7 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
             newErrors[path] = field.errorMessage || "格式不正确";
             isValid = false;
           }
-        } catch (_e) {
+        } catch {
           // ignore
         }
       }
@@ -1398,7 +1398,7 @@ function FormRunner({ user, propFields, isBuilderPreview }) {
         uid: user.uid
       });
       setSubmitted(true);
-    } catch (_e) {
+    } catch {
       alert("提交失败");
     }
     setSubmitting(false);

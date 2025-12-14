@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { LotteryGridConfig, LotteryGridStoreState } from "./types";
+import type { LotteryGridConfig, LotteryGridStoreState } from "./types";
 
 export const FALLBACK_LOTTERY_GRID_CONFIG: LotteryGridConfig = {
   text: {
@@ -84,7 +84,7 @@ export const useLotteryGridStore = create<LotteryGridStoreState>((set) => ({
   setVisibleUsers: (users) => set({ visibleUsers: users }),
 
   textureCache: new Map(),
-  getCachedTexture: (id) => {
+  getCachedTexture: () => {
     // Accessing state inside get is tricky with vanilla zustand if not using get()
     // But here we are defining methods. We need to use a ref or external map if we want to avoid re-renders?
     // Actually, for simple cache, we can just store it in state.

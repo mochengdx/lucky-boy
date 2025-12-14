@@ -5,7 +5,6 @@
   "main": "index.js",
   "scripts": {
     "dev:apps": "pnpm -w --filter \"@lucky-boy/apps\" dev",
-    "dev:examples": "pnpm -w --filter \"@lucky-boy/examples\" dev",
     "dev:devtools": "pnpm -w --filter \"packages/devtools\" dev",
     "dev:all": "pnpm -w -r --parallel dev",
     "build:apps": "pnpm -w --filter \"@lucky-boy/apps\" build",
@@ -15,10 +14,11 @@
     "build:lottery-mars": "pnpm --filter @lucky-boy/lottery-mars build",
     "build:lottery-helix": "pnpm --filter @lucky-boy/lottery-helix build",
     "build:lottery-grid": "pnpm --filter @lucky-boy/lottery-grid build",
+    "build:lottery-table": "pnpm --filter @lucky-boy/lottery-table build",
     "build:lottery": "pnpm --filter @lucky-boy/lottery build",
     "test": "pnpm -w -r test",
-    "lint": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/*",
-    "lint:fix": "eslint packages/** --ext .js,.ts,.tsx,.json --ignore-pattern node_modules/* --fix",
+    "lint": "eslint packages apps --ext .js,.ts,.tsx",
+    "lint:fix": "eslint packages apps --ext .js,.ts,.tsx --fix",
     "prepare": "husky install",
     "clean": "pnpm -w run clean"
   },

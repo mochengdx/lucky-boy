@@ -1,7 +1,7 @@
 import TWEEN from "@tweenjs/tween.js";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { User } from "./types";
+import type { User } from "./types";
 import { useLotteryGridStore } from "./useLotteryGridStore";
 
 // Helper to create a card texture matching the template style

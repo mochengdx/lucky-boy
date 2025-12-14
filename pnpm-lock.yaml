@@ -123,6 +123,9 @@ importers:
       '@lucky-boy/lottery-mars':
         specifier: workspace:*
         version: link:../packages/lottery-mars
+      '@lucky-boy/lottery-table':
+        specifier: workspace:*
+        version: link:../packages/lottery-table
       '@tweenjs/tween.js':
         specifier: ^18.6.4
         version: 18.6.4
@@ -418,6 +421,46 @@ importers:
         version: 5.4.21(@types/node@24.7.1)(less@4.4.2)(terser@5.44.0)
       vite-plugin-dts:
         specifier: ^3.6.0
+        version: 3.9.1(@types/node@24.7.1)(rollup@4.52.4)(typescript@5.9.3)(vite@5.4.21(@types/node@24.7.1)(less@4.4.2)(terser@5.44.0))
+
+  packages/lottery-table:
+    dependencies:
+      '@lucky-boy/lottery':
+        specifier: workspace:*
+        version: link:../lottery
+      '@tweenjs/tween.js':
+        specifier: ^18.6.4
+        version: 18.6.4
+      react:
+        specifier: ^18.0.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.0.0
+        version: 18.3.1(react@18.3.1)
+      three:
+        specifier: ^0.160.0
+        version: 0.160.1
+      zustand:
+        specifier: ^4.5.0
+        version: 4.5.7(@types/react@18.3.27)(react@18.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^18.2.0
+        version: 18.3.27
+      '@types/three':
+        specifier: ^0.160.0
+        version: 0.160.0
+      '@vitejs/plugin-react':
+        specifier: ^4.2.1
+        version: 4.7.0(vite@5.4.21(@types/node@24.7.1)(less@4.4.2)(terser@5.44.0))
+      typescript:
+        specifier: ^5.3.3
+        version: 5.9.3
+      vite:
+        specifier: ^5.0.12
+        version: 5.4.21(@types/node@24.7.1)(less@4.4.2)(terser@5.44.0)
+      vite-plugin-dts:
+        specifier: ^3.7.0
         version: 3.9.1(@types/node@24.7.1)(rollup@4.52.4)(typescript@5.9.3)(vite@5.4.21(@types/node@24.7.1)(less@4.4.2)(terser@5.44.0))
 
   packages/utils:
@@ -1610,6 +1653,9 @@ packages:
 
   '@types/three@0.158.3':
     resolution: {integrity: sha512-6Qs1rUvLSbkJ4hlIe6/rdwIf61j1x2UKvGJg7s8KjswYsz1C1qDTs6voVXXB8kYaI0hgklgZgbZUupfL1l9xdA==}
+
+  '@types/three@0.160.0':
+    resolution: {integrity: sha512-jWlbUBovicUKaOYxzgkLlhkiEQJkhCVvg4W2IYD2trqD2om3VK4DGLpHH5zQHNr7RweZK/5re/4IVhbhvxbV9w==}
 
   '@types/three@0.181.0':
     resolution: {integrity: sha512-MLF1ks8yRM2k71D7RprFpDb9DOX0p22DbdPqT/uAkc6AtQXjxWCVDjCy23G9t1o8HcQPk7woD2NIyiaWcWPYmA==}
@@ -4012,6 +4058,9 @@ packages:
   three@0.158.0:
     resolution: {integrity: sha512-TALj4EOpdDPF1henk2Q+s17K61uEAAWQ7TJB68nr7FKxqwyDr3msOt5IWdbGm4TaWKjrtWS8DJJWe9JnvsWOhQ==}
 
+  three@0.160.1:
+    resolution: {integrity: sha512-Bgl2wPJypDOZ1stAxwfWAcJ0WQf7QzlptsxkjYiURPz+n5k4RBDLsq+6f9Y75TYxn6aHLcWz+JNmwTOXWrQTBQ==}
+
   three@0.180.0:
     resolution: {integrity: sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==}
 
@@ -5637,6 +5686,13 @@ snapshots:
   '@types/stats.js@0.17.4': {}
 
   '@types/three@0.158.3':
+    dependencies:
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.6.10
+      meshoptimizer: 0.18.1
+
+  '@types/three@0.160.0':
     dependencies:
       '@types/stats.js': 0.17.4
       '@types/webxr': 0.5.24
@@ -8456,6 +8512,8 @@ snapshots:
       any-promise: 1.3.0
 
   three@0.158.0: {}
+
+  three@0.160.1: {}
 
   three@0.180.0: {}
 

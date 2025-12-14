@@ -6,15 +6,17 @@ interface SettingsModalProps<TConfig extends BaseLotteryConfig> {
   onUpdateConfig: (config: Partial<TConfig>) => void;
   onClose: () => void;
   onReset: () => void;
+  renderExtra?: (config: TConfig, onUpdate: (c: Partial<TConfig>) => void) => React.ReactNode;
 }
 
 export const SettingsModal = <TConfig extends BaseLotteryConfig>({
   config,
   onUpdateConfig,
   onClose,
-  onReset
+  onReset,
+  renderExtra
 }: SettingsModalProps<TConfig>) => {
-  const [activeTab, setActiveTab] = useState<"general" | "text">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "text" | "extra">("general");
 
   const handleTextChange = (key: keyof LotteryTextConfig, value: string) => {
     onUpdateConfig({
@@ -47,11 +49,21 @@ export const SettingsModal = <TConfig extends BaseLotteryConfig>({
             >
               文案
             </button>
+            {renderExtra && (
+              <button
+                onClick={() => setActiveTab("extra")}
+                className={`px-4 py-1.5 rounded-md text-sm font-medium transition ${
+                  activeTab === "extra" ? "bg-gray-600 text-white shadow" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                扩展
+              </button>
+            )}
           </div>
         </div>
 
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
-          {activeTab === "general" ? (
+          {activeTab === "general" && (
             <>
               {/* Auto Start Toggle */}
               <div className="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
@@ -251,6 +263,7 @@ export const SettingsModal = <TConfig extends BaseLotteryConfig>({
                 step={10}
                 onChange={(v) => onUpdateConfig({ cardCount: v } as Partial<TConfig>)}
               />
+
               <SettingSlider
                 label="旋转速度"
                 value={config.spinSpeedMax}
@@ -327,7 +340,8 @@ export const SettingsModal = <TConfig extends BaseLotteryConfig>({
                 />
               </div>
             </>
-          ) : (
+          )}
+          {activeTab === "text" && (
             <div className="space-y-6">
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-planet-primary uppercase tracking-wider border-b border-gray-700 pb-2">
@@ -461,6 +475,9 @@ export const SettingsModal = <TConfig extends BaseLotteryConfig>({
               </div>
             </div>
           )}
+          {activeTab === "extra" && renderExtra && (
+            <div className="space-y-6">{renderExtra(config, onUpdateConfig)}</div>
+          )}
         </div>
 
         <div className="p-4 border-t border-gray-700 flex justify-between items-center">
@@ -480,7 +497,7 @@ export const SettingsModal = <TConfig extends BaseLotteryConfig>({
 };
 
 // Helper Component for Sliders
-function SettingSlider({
+export function SettingSlider({
   label,
   value,
   min,
@@ -516,7 +533,15 @@ function SettingSlider({
   );
 }
 
-function TextInput({ label, value, onChange }: { label: string; value: string; onChange: (val: string) => void }) {
+export function TextInput({
+  label,
+  value,
+  onChange
+}: {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+}) {
   return (
     <div>
       <label className="block text-xs text-gray-500 mb-1">{label}</label>

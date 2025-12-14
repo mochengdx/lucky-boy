@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { LotteryState, LotteryTextConfig } from "../types";
 
 interface ControlBarProps {
@@ -39,10 +39,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   isRecording,
   showBottomControls = true,
   shortcutHint,
-  showTools = true,
-  showHelper,
-  areControlsVisible,
-  onToggleControls
+  showTools = true
 }) => {
   return (
     <div className="flex justify-center items-end pb-4 md:pb-8 pointer-events-auto relative w-full">
