@@ -5,6 +5,9 @@ import type { LotteryTableConfig, User } from "./types";
 import { useLotteryTableScene } from "./useLotteryTableScene";
 import { FALLBACK_LOTTERY_TABLE_CONFIG, useLotteryTableStore } from "./useLotteryTableStore";
 
+// EN: LotteryTable focuses on dense list rendering while leveraging lottery-ui controls for consistency.
+// CN: LotteryTable 以高密度列表渲染为核心，并借助 lottery-ui 控件保持交互一致性。
+
 interface LotteryTableProps {
   users: User[];
   config?: Partial<LotteryTableConfig>;
