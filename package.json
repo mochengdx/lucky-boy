@@ -1,6 +1,6 @@
 {
   "name": "luckyboy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A collection of high-performance, interactive 3D components and utilities.",
   "main": "index.js",
   "scripts": {
@@ -27,7 +27,9 @@
     "3D",
     "WebGL",
     "Three.js",
-    "Galacean",
+    "lottery",
+    "抽奖",
+    "可视化",
     "Rendering",
     "Interaction",
     "Framework",
@@ -35,6 +37,14 @@
     "Pipeline",
     "Extensions"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mochengdx/lucky-boy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mochengdx/lucky-boy/issues"
+  },
+  "homepage": "https://github.com/mochengdx/lucky-boy",
   "author": "Daoxing.Huang <",
   "license": "MIT",
   "packageManager": "pnpm@10.15.0",

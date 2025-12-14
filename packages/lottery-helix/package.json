@@ -1,12 +1,34 @@
 {
   "name": "@lucky-boy/lottery-helix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "keywords": [
+    "lottery",
+    "抽奖",
+    "lottery-helix",
+    "3d",
+    "可视化",
+    "three.js",
+    "react",
+    "helix",
+    "interactive",
+    "活动抽奖"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mochengdx/lucky-boy.git",
+    "directory": "packages/lottery-helix"
+  },
+  "bugs": {
+    "url": "https://github.com/mochengdx/lucky-boy/issues"
+  },
+  "homepage": "https://github.com/mochengdx/lucky-boy/tree/main/packages/lottery-helix",
+  "license": "MIT",
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
