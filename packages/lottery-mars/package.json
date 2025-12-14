@@ -1,12 +1,34 @@
 {
   "name": "@lucky-boy/lottery-mars",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "keywords": [
+    "lottery",
+    "抽奖",
+    "lottery-mars",
+    "3d",
+    "可视化",
+    "three.js",
+    "react",
+    "planet",
+    "mars",
+    "现场抽奖"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mochengdx/lucky-boy.git",
+    "directory": "packages/lottery-mars"
+  },
+  "bugs": {
+    "url": "https://github.com/mochengdx/lucky-boy/issues"
+  },
+  "homepage": "https://github.com/mochengdx/lucky-boy/tree/main/packages/lottery-mars",
+  "license": "MIT",
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"

@@ -1,12 +1,34 @@
 {
   "name": "@lucky-boy/lottery-table",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "keywords": [
+    "lottery",
+    "抽奖",
+    "lottery-table",
+    "可视化",
+    "react",
+    "table",
+    "interactive",
+    "event",
+    "数据展示",
+    "现场抽奖"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mochengdx/lucky-boy.git",
+    "directory": "packages/lottery-table"
+  },
+  "bugs": {
+    "url": "https://github.com/mochengdx/lucky-boy/issues"
+  },
+  "homepage": "https://github.com/mochengdx/lucky-boy/tree/main/packages/lottery-table",
+  "license": "MIT",
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
