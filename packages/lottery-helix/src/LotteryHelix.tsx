@@ -187,8 +187,8 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
       }
     }
 
-    // Priority: Fallback < Saved (Local) < Default (Attribute) < Overrides (Attribute)
-    setConfig(composeConfig(FALLBACK_LOTTERY_HELIX_CONFIG, [savedConfig, customDefaultConfig, overridesForMerge]));
+    // Priority: Fallback < Default (Attribute) < Saved (Local) < Overrides (Attribute)
+    setConfig(composeConfig(FALLBACK_LOTTERY_HELIX_CONFIG, [customDefaultConfig, savedConfig, overridesForMerge]));
 
     if (!configUrl) {
       return;
@@ -211,12 +211,12 @@ export const LotteryHelix = forwardRef<LotteryHelixRef, LotteryHelixProps>((prop
         if (cancelled) return;
 
         const remoteConfig = payload as Partial<LotteryHelixConfig>;
-        // Priority: Fallback < Remote < Saved < Default < Overrides
+        // Priority: Fallback < Remote < Default < Saved < Overrides
         setConfig(
           composeConfig(FALLBACK_LOTTERY_HELIX_CONFIG, [
             remoteConfig,
-            savedConfig,
             customDefaultConfig,
+            savedConfig,
             overridesForMerge
           ])
         );

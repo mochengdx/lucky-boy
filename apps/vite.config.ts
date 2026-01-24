@@ -41,7 +41,7 @@ export default defineConfig({
           if (match) {
             const pageName = match[1];
             const template = fs.readFileSync(resolve(__dirname, "public/index.html"), "utf-8");
-            return template.replace(/src\/pages\/index\/main\.tsx/, `/src/pages/${pageName}/main.tsx`);
+            return template.replace(/\/src\/pages\/index\/main\.tsx/, `/src/pages/${pageName}/main.tsx`);
           }
         }
       }

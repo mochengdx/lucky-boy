@@ -185,8 +185,9 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
       }
     }
 
-    // Priority: Fallback < Saved (Local) < Default (Attribute) < Overrides (Attribute)
-    setConfig(composeConfig(FALLBACK_PLANET_STAR_CONFIG, [savedConfig, customDefaultConfig, overridesForMerge]));
+    // Priority: Fallback < Default (Attribute) < Saved (Local) < Overrides (Attribute)
+    // Adjusted Priority: Saved config should override default config to persist user changes.
+    setConfig(composeConfig(FALLBACK_PLANET_STAR_CONFIG, [customDefaultConfig, savedConfig, overridesForMerge]));
 
     if (!configUrl) {
       return;
@@ -209,12 +210,13 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
         if (cancelled) return;
 
         const remoteConfig = payload as Partial<PlanetStarConfig>;
-        // Priority: Fallback < Remote < Saved < Default < Overrides
+        // Priority: Fallback < Remote < Default < Saved < Overrides
+        // Adjusted Priority: Remote < Default < Saved (User) < Overrides (Force)
         setConfig(
           composeConfig(FALLBACK_PLANET_STAR_CONFIG, [
             remoteConfig,
-            savedConfig,
             customDefaultConfig,
+            savedConfig,
             overridesForMerge
           ])
         );
@@ -233,6 +235,7 @@ export const PlanetStar = forwardRef<PlanetStarRef, PlanetStarProps>((props, ref
   // Load user data either from props or via configured remote URL.
   // 根据传入的用户数据或配置的远端地址加载抽奖名单。
   useEffect(() => {
+    debugger;
     // Case 1: Direct users array provided via props
     if (Array.isArray(users) && users.length > 0) {
       setAllUsers(users);

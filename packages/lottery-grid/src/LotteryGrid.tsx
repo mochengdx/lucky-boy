@@ -161,6 +161,7 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
 
   // Initialize Data
   useEffect(() => {
+    // Load config from local storage
     const savedConfigStr = localStorage.getItem("lotteryGridConfig_v1");
     let savedConfig: Partial<LotteryGridConfig> | undefined;
     if (savedConfigStr) {
@@ -173,7 +174,8 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
         console.error("Failed to load config", e);
       }
     }
-    setConfig(composeConfig(FALLBACK_LOTTERY_GRID_CONFIG, [savedConfig, customDefaultConfig, overridesForMerge]));
+    // Priority: Fallback < Default < Saved < Overrides
+    setConfig(composeConfig(FALLBACK_LOTTERY_GRID_CONFIG, [customDefaultConfig, savedConfig, overridesForMerge]));
 
     if (!configUrl) {
       return;
@@ -186,12 +188,13 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
         if (!response.ok) throw new Error("Config fetch failed");
         const remoteConfig = await response.json();
         if (cancelled) return;
+        // Priority: Fallback < Remote < Default < Saved < Overrides
         setConfig(
           composeConfig(FALLBACK_LOTTERY_GRID_CONFIG, [
-            savedConfig,
+            remoteConfig,
             customDefaultConfig,
-            overridesForMerge,
-            remoteConfig
+            savedConfig,
+            overridesForMerge
           ])
         );
       } catch (e) {
@@ -203,8 +206,6 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
       cancelled = true;
     };
   }, [configUrl, customDefaultConfig, overridesForMerge, setConfig]);
-
-  // Initialize Users
   useEffect(() => {
     if (users && users.length > 0) {
       setAllUsers(users);
@@ -445,6 +446,7 @@ export const LotteryGrid = forwardRef<LotteryGridRef, LotteryGridProps>((props, 
         <SettingsModal
           config={config}
           onUpdateConfig={(updates) => {
+            console.log("Updating config", updates);
             updateConfig(updates);
             localStorage.setItem("lotteryGridConfig_v1", JSON.stringify({ ...config, ...updates }));
           }}

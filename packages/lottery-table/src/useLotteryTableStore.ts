@@ -126,7 +126,21 @@ export const useLotteryTableStore = create<LotteryTableStoreState>()(
     {
       name: "lottery-table-storage-v3",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ config: state.config })
+      partialize: (state) => ({ config: state.config }),
+      merge: (persistedState, currentState) => {
+        const typedPersisted = persistedState as LotteryTableStoreState;
+        return {
+          ...currentState,
+          config: {
+            ...currentState.config,
+            ...(typedPersisted.config || {}),
+            text: {
+              ...currentState.config.text,
+              ...(typedPersisted.config?.text || {})
+            }
+          }
+        };
+      }
     }
   )
 );
