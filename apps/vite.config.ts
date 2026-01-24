@@ -18,34 +18,48 @@ const input = pages.reduce(
 );
 
 // https://vite.dev/config/
-export default defineConfig({
-  base: "./",
-  server: {
-    host: true,
-    port: 8080,
-    strictPort: false,
-    open: true,
-    hmr: {
-      host: "0.0.0.0"
-    }
-  },
-  plugins: [
-    react(),
-    tsconfigPaths(),
-    {
-      name: "html-template",
-      enforce: "pre",
-      load(id) {
-        if (id.endsWith(".html") && id.includes("src/pages/")) {
-          const match = id.match(/src\/pages\/(.+)\/index\.html$/);
-          if (match) {
-            const pageName = match[1];
-            const template = fs.readFileSync(resolve(__dirname, "public/index.html"), "utf-8");
-            return template.replace(/\/src\/pages\/index\/main\.tsx/, `/src/pages/${pageName}/main.tsx`);
+export default defineConfig(({ command }) => {
+  const isDev = command === "serve";
+
+  return {
+    base: "./",
+    resolve: {
+      alias: isDev
+        ? {
+            "@lucky-boy/lottery-mars": resolve(__dirname, "../packages/lottery-mars/src/index.ts"),
+            "@lucky-boy/lottery-helix": resolve(__dirname, "../packages/lottery-helix/src/index.ts"),
+            "@lucky-boy/lottery-grid": resolve(__dirname, "../packages/lottery-grid/src/index.ts"),
+            "@lucky-boy/lottery-table": resolve(__dirname, "../packages/lottery-table/src/index.ts"),
+            "@lucky-boy/lottery-ui": resolve(__dirname, "../packages/lottery-ui/src/index.ts")
           }
-        }
+        : {}
+    },
+    server: {
+      host: true,
+      port: 8080,
+      strictPort: false,
+      open: true,
+      hmr: {
+        host: "0.0.0.0"
       }
     },
+    plugins: [
+      react(),
+      isDev && tsconfigPaths(),
+      {
+        name: "html-template",
+        enforce: "pre",
+        load(id) {
+          if (id.endsWith(".html") && id.includes("src/pages/")) {
+            const match = id.match(/src\/pages\/(.+)\/index\.html$/);
+            if (match) {
+              const pageName = match[1];
+              const template = fs.readFileSync(resolve(__dirname, "public/index.html"), "utf-8");
+              return template.replace(/\/src\/pages\/index\/main\.tsx/, `/src/pages/${pageName}/main.tsx`);
+            }
+          }
+        }
+      },
     {
       name: "print-page-urls",
       configureServer(server) {
@@ -134,4 +148,5 @@ export default defineConfig({
       input
     }
   }
+};
 });
