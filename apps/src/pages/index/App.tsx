@@ -30,7 +30,7 @@ export default function App() {
         defaultConfig={PLANET_STAR_DEFAULT_CONFIG}
         remoteUsersUrl={REMOTE_USERS_URL}
         demoUsers={DEMO_USERS}
-        configUrl={REMOTE_CONFIG_URL}
+        // configUrl={}
       />
     </>
   );

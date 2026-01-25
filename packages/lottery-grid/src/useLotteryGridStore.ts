@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { LotteryGridConfig, LotteryGridStoreState } from "./types";
 
 export const FALLBACK_LOTTERY_GRID_CONFIG: LotteryGridConfig = {
@@ -60,54 +61,62 @@ export const FALLBACK_LOTTERY_GRID_CONFIG: LotteryGridConfig = {
   allowInteraction: true
 };
 
-export const useLotteryGridStore = create<LotteryGridStoreState>((set) => ({
-  state: "IDLE",
-  setState: (s) => set({ state: s }),
+export const useLotteryGridStore = create<LotteryGridStoreState>()(
+  persist(
+    (set, get) => ({
+      state: "IDLE",
+      setState: (s) => set({ state: s }),
 
-  config: FALLBACK_LOTTERY_GRID_CONFIG,
-  setConfig: (c) => set({ config: c }),
-  updateConfig: (c) =>
-    set((prev) => ({
-      config: {
-        ...prev.config,
-        ...c,
-        text: {
-          ...prev.config.text,
-          ...(c.text || {})
-        }
-      }
-    })),
+      config: FALLBACK_LOTTERY_GRID_CONFIG,
+      setConfig: (c) => set({ config: c }),
+      updateConfig: (c) =>
+        set((prev) => ({
+          config: {
+            ...prev.config,
+            ...c,
+            text: {
+              ...prev.config.text,
+              ...(c.text || {})
+            }
+          }
+        })),
 
-  allUsers: [],
-  visibleUsers: [],
-  setAllUsers: (users) => set({ allUsers: users }),
-  setVisibleUsers: (users) => set({ visibleUsers: users }),
+      allUsers: [],
+      visibleUsers: [],
+      setAllUsers: (users) => set({ allUsers: users }),
+      setVisibleUsers: (users) => set({ visibleUsers: users }),
 
-  textureCache: new Map(),
-  getCachedTexture: () => {
-    // Accessing state inside get is tricky with vanilla zustand if not using get()
-    // But here we are defining methods. We need to use a ref or external map if we want to avoid re-renders?
-    // Actually, for simple cache, we can just store it in state.
-    // However, `get` is not available in the object literal return.
-    // We'll rely on the component to read from state.textureCache.
-    return undefined;
-  },
-  setCachedTexture: (id, tex) =>
-    set((prev) => {
-      const newCache = new Map(prev.textureCache);
-      newCache.set(id, tex);
-      return { textureCache: newCache };
+      textureCache: new Map(),
+      getCachedTexture: (id) => get().textureCache.get(id),
+      setCachedTexture: (id, tex) =>
+        set((prev) => {
+          const newCache = new Map(prev.textureCache);
+          newCache.set(id, tex);
+          return { textureCache: newCache };
+        }),
+      clearTextureCache: () => set({ textureCache: new Map() }),
+
+      currentWinner: null,
+      setCurrentWinner: (user) => set({ currentWinner: user })
     }),
-  clearTextureCache: () => set({ textureCache: new Map() }),
-
-  currentWinner: null,
-  setCurrentWinner: (user) => set({ currentWinner: user })
-}));
-
-// Patch getCachedTexture to work correctly
-const originalGetState = useLotteryGridStore.getState;
-useLotteryGridStore.setState({
-  getCachedTexture: (id: string) => {
-    return originalGetState().textureCache.get(id);
-  }
-});
+    {
+      name: "lottery-grid-storage",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ config: state.config }),
+      merge: (persistedState, currentState) => {
+        const typedPersisted = persistedState as LotteryGridStoreState;
+        return {
+          ...currentState,
+          config: {
+            ...currentState.config,
+            ...(typedPersisted.config || {}),
+            text: {
+              ...currentState.config.text,
+              ...(typedPersisted.config?.text || {})
+            }
+          }
+        };
+      }
+    }
+  )
+);

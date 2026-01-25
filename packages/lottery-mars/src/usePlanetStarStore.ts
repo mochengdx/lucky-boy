@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { PlanetStarConfig, PlanetStarStoreState } from "./types";
 
@@ -60,38 +61,60 @@ const cloneConfig = (config: PlanetStarConfig): PlanetStarConfig => ({
   ...config,
   text: { ...config.text }
 });
+export const usePlanetStarStore = create<PlanetStarStoreState>()(
+  persist(
+    (set, get) => ({
+      state: "IDLE",
+      setState: (s) => set({ state: s }),
 
-export const usePlanetStarStore = create<PlanetStarStoreState>((set, get) => ({
-  state: "IDLE",
-  setState: (s) => set({ state: s }),
+      config: cloneConfig(FALLBACK_PLANET_STAR_CONFIG),
+      setConfig: (c) => set({ config: c }),
+      updateConfig: (c) => set((state) => ({ config: { ...state.config, ...c } })),
 
-  config: cloneConfig(FALLBACK_PLANET_STAR_CONFIG),
-  setConfig: (c) => set({ config: c }),
-  updateConfig: (c) => set((state) => ({ config: { ...state.config, ...c } })),
+      allUsers: [],
+      visibleUsers: [],
+      setAllUsers: (users) => set({ allUsers: users }),
+      setVisibleUsers: (users) => set({ visibleUsers: users }),
 
-  allUsers: [],
-  visibleUsers: [],
-  setAllUsers: (users) => set({ allUsers: users }),
-  setVisibleUsers: (users) => set({ visibleUsers: users }),
+      textureCache: new Map(),
+      getCachedTexture: (id) => get().textureCache.get(id),
+      setCachedTexture: (id, tex) => {
+        const cache = get().textureCache;
+        if (!cache.has(id)) {
+          cache.set(id, tex);
+          // 简单的缓存清理策略：如果太大则清理一半 / Simple cache cleanup
+          if (cache.size > 2000) {
+            const keys = Array.from(cache.keys());
+            for (let i = 0; i < 1000; i++) cache.delete(keys[i]);
+          }
+        }
+      },
+      clearTextureCache: () => {
+        get().textureCache.forEach((t) => t.dispose());
+        get().textureCache.clear();
+      },
 
-  textureCache: new Map(),
-  getCachedTexture: (id) => get().textureCache.get(id),
-  setCachedTexture: (id, tex) => {
-    const cache = get().textureCache;
-    if (!cache.has(id)) {
-      cache.set(id, tex);
-      // 简单的缓存清理策略：如果太大则清理一半 / Simple cache cleanup
-      if (cache.size > 2000) {
-        const keys = Array.from(cache.keys());
-        for (let i = 0; i < 1000; i++) cache.delete(keys[i]);
+      currentWinner: null,
+      setCurrentWinner: (user) => set({ currentWinner: user })
+    }),
+    {
+      name: "planet-star-storage",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ config: state.config }),
+      merge: (persistedState, currentState) => {
+        const typedPersisted = persistedState as PlanetStarStoreState;
+        return {
+          ...currentState,
+          config: {
+            ...currentState.config,
+            ...(typedPersisted.config || {}),
+            text: {
+              ...currentState.config.text,
+              ...(typedPersisted.config?.text || {})
+            }
+          }
+        };
       }
     }
-  },
-  clearTextureCache: () => {
-    get().textureCache.forEach((t) => t.dispose());
-    get().textureCache.clear();
-  },
-
-  currentWinner: null,
-  setCurrentWinner: (user) => set({ currentWinner: user })
-}));
+  )
+);
